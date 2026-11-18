@@ -1,0 +1,53 @@
+<?xml version="1.0" ?>
+<!-- APLC world from the Quest building capture of 2026-11-04 (maps/quest_20261104.scene.json).
+
+     The room geometry is the model aplc_rooms (models/aplc_rooms), exported unchanged by
+     the scene converter:
+       cd tools/scene_converter
+       python3 -m aplc_scene gazebo ../../maps/quest_20261104.scene.json --output <new folder>
+       then move <new folder>/aplc_rooms to src/aplc_gazebo/models/ and set "source" in
+       anchors.json to the repo-relative maps/quest_20261104.scene.json.
+     The converter's own world.sdf is not used: it lacks the Sensors and Imu systems the
+     robot's camera and IMU need, and its lighting saturates the camera indoors.
+
+     Geometry notes (from the converter): 12 rooms on several floors, walls and floors
+     are solid, door openings are not cut, no stairs. Each room is closed, so the robot
+     stays in the room it spawns in.
+
+     Spawn room: 042E28C6 (25 m2, floor top at z ~0, ceiling at 2.71 m). Point with the
+     most clearance (1.63 m to the nearest wall): x -5.55, y -0.96, yaw 0 (along the long
+     axis). Spawn with z 0.05. -->
+<sdf version="1.9">
+  <world name="quest_20261104">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <scene>
+      <ambient>0.35 0.35 0.35 1</ambient>
+      <background>0.70 0.80 0.95 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <!-- Shadows off, so the sun lights the closed rooms through their ceilings. Brighter
+         settings saturate the camera on the near-white walls. -->
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.6 0.6 0.6 1</diffuse>
+      <direction>-0.5 0.2 -1</direction>
+    </light>
+
+    <include>
+      <uri>model://aplc_rooms</uri>
+    </include>
+  </world>
+</sdf>

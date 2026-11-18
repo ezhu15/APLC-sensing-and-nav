@@ -2,9 +2,11 @@
 bridge clock and camera topics to ROS, and build the camera point cloud."""
 
 from launch import LaunchDescription
+import re
+
 from launch.actions import (
-    DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
-    RegisterEventHandler,
+    AppendEnvironmentVariable, DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription,
+    OpaqueFunction, RegisterEventHandler, SetLaunchConfiguration,
 )
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
@@ -35,17 +37,27 @@ def gz_sim(context, world):
     return [ExecuteProcess(cmd=cmd + [world.perform(context)], output='screen')]
 
 
+def world_name(context, world):
+    """Read the <world name> from the selected SDF, so spawning targets the loaded world."""
+    path = world.perform(context)
+    with open(path) as f:
+        match = re.search(r'<world\s+name="([^"]+)"', f.read())
+    if not match:
+        raise RuntimeError(f'no <world name="..."> in {path}')
+    return [SetLaunchConfiguration('world_name', match.group(1))]
+
+
 def generate_launch_description():
     world = PathJoinSubstitution([
         FindPackageShare('aplc_gazebo'), 'worlds', LaunchConfiguration('world')
     ])
-    # Both installed SDF files name their world "house_ramp". The create
+    # Spawn into the loaded world (world_name is read from its SDF). The create
     # utility waits for the description and the world's creation service.
     spawn_robot = Node(
         package='ros_gz_sim',
         executable='create',
         arguments=[
-            '-world', 'house_ramp',
+            '-world', LaunchConfiguration('world_name'),
             '-name', 'aplc',
             '-topic', '/robot_description',
             '-x', LaunchConfiguration('x'),
@@ -69,8 +81,9 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             'world', default_value='house_1.sdf',
-            choices=['house_1.sdf', 'house_ramp.sdf'],
-            description='Installed APLC world to load.',
+            choices=['house_1.sdf', 'house_ramp.sdf', 'quest_20261104.sdf'],
+            description='Installed APLC world to load. quest_20261104.sdf is the Quest building capture '
+                        '(spawn with x:=-5.55 y:=-0.96 z:=0.05 yaw:=0.0 car:=false).',
         ),
         DeclareLaunchArgument('x', default_value='5.0', description='Robot spawn x position (m).'),
         DeclareLaunchArgument('y', default_value='-3.0', description='Robot spawn y position (m).'),
@@ -163,6 +176,10 @@ def generate_launch_description():
             default_value=PathJoinSubstitution([FindPackageShare('aplc_localization'), 'config', 'ekf.yaml']),
             description='robot_localization parameter file for the EKF.',
         ),
+        OpaqueFunction(function=world_name, args=[world]),
+        # Models referenced as model://<name> (aplc_rooms for the Quest world).
+        AppendEnvironmentVariable(
+            'GZ_SIM_RESOURCE_PATH', PathJoinSubstitution([FindPackageShare('aplc_gazebo'), 'models'])),
         OpaqueFunction(function=gz_sim, args=[world]),
         # Clock and camera topics; see config/bridge.yaml.
         Node(
@@ -228,7 +245,7 @@ def generate_launch_description():
             name='spawn_car',
             condition=IfCondition(LaunchConfiguration('car')),
             arguments=[
-                '-world', 'house_ramp',
+                '-world', LaunchConfiguration('world_name'),
                 '-name', 'car',
                 '-file', PathJoinSubstitution([FindPackageShare('aplc_gazebo'), 'models', 'rav4.sdf']),
                 '-x', LaunchConfiguration('car_x'),

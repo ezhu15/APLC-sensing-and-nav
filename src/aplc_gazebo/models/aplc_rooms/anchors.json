@@ -1,0 +1,1861 @@
+{
+  "source": "maps/quest_20261104.scene.json",
+  "source_room_count": 12,
+  "map_id": "sha256:ca0192069752909f28cd81399cd453a23845e0509beb14cf057ca31ac2c711ee",
+  "frame_id": "map",
+  "units": "meters",
+  "conversion": "Portable map geometry in meters; no additional frame conversion",
+  "plane_thickness_m": 0.02,
+  "warnings": [
+    "Openings are not cut into walls/floors; no stair geometry is inferred.",
+    "Plane thickness is assumed, not measured. Review collision geometry before navigation."
+  ],
+  "anchors": [
+    {
+      "name": "anchor_0000",
+      "uuid": "1157C4436F9200D05763B815F63E04D1",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0001",
+      "uuid": "6EA232A29C6E64FE6002504D610022AE",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0002",
+      "uuid": "6C463FF72B540A4034D38B294E172B3E",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0003",
+      "uuid": "A1684FF2B3936999F7438443F33CBCAE",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0004",
+      "uuid": "21FF8FCD54D9FA90B2632C2029A7A877",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0005",
+      "uuid": "59F443A53BE92B1C9FC7D2648C6D7032",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0006",
+      "uuid": "B38F9D07864340BECE1F1133D94378B4",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0007",
+      "uuid": "F161264D19607DF4A766AC7823DA9D6C",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0008",
+      "uuid": "F48CCF485C63D23B9ACFF2768119B1EB",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0009",
+      "uuid": "84EF2E1F5A09A06FC6E15319E5277BDA",
+      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
+      "room_uuids": [
+        "8120258E8339FAF48F89377E60453F6C"
+      ],
+      "labels": [
+        "DOOR_FRAME"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0010",
+      "uuid": "993813532386A5A6A64F5DEEA4EFD640",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0011",
+      "uuid": "D5550495B543877998810CAE9761CD2F",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0012",
+      "uuid": "37CAB47CD635C46920006B611B7F376F",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0013",
+      "uuid": "F94CBB16B019BB7022D5EDAC9BF0ED1B",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0014",
+      "uuid": "C946AF7BB471FC1C51063BF985DFF2A9",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0015",
+      "uuid": "1105F0A1E80388BECC1D758B4CF1E12C",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0016",
+      "uuid": "B5D4E21A60850B88CF8E7F07772056E9",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0017",
+      "uuid": "E6DFA6E0D82FED799C58F62FC9B0D4E6",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0018",
+      "uuid": "8D914DF533247E8F5F6A6A05DA46C976",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0019",
+      "uuid": "F344E140D46E180589C80118DEF95D80",
+      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
+      "room_uuids": [
+        "CC9828CADF46A7197108C95BE44294B9"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0020",
+      "uuid": "CFFA264625ED5A21CA04FE2F32260C33",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0021",
+      "uuid": "43CA5AE0A2C2F2574900652593FFF854",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0022",
+      "uuid": "E95A7FD019C2C171ED4CC9E64C5174D7",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0023",
+      "uuid": "21D8690BBF128D54584E8BD201CD2A98",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0024",
+      "uuid": "A159D5700C22D4CB9082C9E39B0162A7",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0025",
+      "uuid": "3E6C2E311DCAE66FCFA78DCED848D802",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0026",
+      "uuid": "B1A6BB5326E5B4FE6AA62BB1AEB82434",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0027",
+      "uuid": "0799D635F3EB5E5C05202BAB7643231E",
+      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
+      "room_uuids": [
+        "E80FADAF34A8AB9806DA8904219C04C0"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0028",
+      "uuid": "FC12C47F27200906B1EDB7E7AFA3079B",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0029",
+      "uuid": "FA89A2D3E95229C5FBA313798E16C33E",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0030",
+      "uuid": "F1CD8D3125749C981E53A4F117AA2BFD",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0031",
+      "uuid": "B0D2D5A31A0E802CE41D641F7E18127E",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0032",
+      "uuid": "524C5B2955572CBF5AB68C0210787341",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0033",
+      "uuid": "E9B26979BEEE7421A7EE9650A76A33AE",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0034",
+      "uuid": "4DD7443C9FD16C13FD589C265CA7EA78",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0035",
+      "uuid": "42667583119C45EEBF3112FD8FCDB68E",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0036",
+      "uuid": "58DE1D077C56141F84AF1DD6191960DC",
+      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
+      "room_uuids": [
+        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
+      ],
+      "labels": [
+        "DOOR_FRAME"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0037",
+      "uuid": "7BC7A5317AB15C5B7751CC7FA5788919",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0038",
+      "uuid": "2FAF0882469FE6A96035AEDBAF4F1B5F",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0039",
+      "uuid": "C259FFFEA2035A601534F7D13DD0DE0E",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0040",
+      "uuid": "57CA842AF48035D86AD1F7DDB0476068",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0041",
+      "uuid": "EDBBA060587335DA4EC28D425B2BD48A",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0042",
+      "uuid": "481E9F91ECE7600F4C1E01CB4C3DF5CD",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0043",
+      "uuid": "3400184B2E06CB50218B8D0D0F9CA845",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0044",
+      "uuid": "04B3C4F3F3F9EFFFBEED797208531B2F",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0045",
+      "uuid": "38AA4EBC598B285285BA5FAC09A67AE3",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0046",
+      "uuid": "3B23D0194961C93BAA9478FC27568762",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0047",
+      "uuid": "C78A884F3101590F229BAAF348255315",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0048",
+      "uuid": "9D9F15C0776F83C8CB1FD38D12C456DB",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0049",
+      "uuid": "2A8B0A6C5C949A5AFD71A9FA728CBB03",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0050",
+      "uuid": "7A3187C782B76762B22F38A3251A3A25",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0051",
+      "uuid": "3CEBCFA6F3611EDB51790B986748F754",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0052",
+      "uuid": "2DEB94E5808EE0871B03A2F885DAC509",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0053",
+      "uuid": "4704C649C1DFA3093FA112FE27A3C48F",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0054",
+      "uuid": "905EA0841C4F15F27A3CB93EB0172E3F",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0055",
+      "uuid": "7CE85DEE6D9C6821F6FD832F7F4FF57A",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0056",
+      "uuid": "AF7132B1534F8DDE6529D90308C0C212",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0057",
+      "uuid": "80B61F63C38C6565AC55E0E674C6BCCD",
+      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
+      "room_uuids": [
+        "042E28C610A8CAB5553E6198302A5B7A"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0058",
+      "uuid": "B53B405BEB6F10E79BE179731120053C",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0059",
+      "uuid": "26276464EC42F3951DB3491107695459",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0060",
+      "uuid": "A8E09BD1E3760C8E346B085F04C158C8",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0061",
+      "uuid": "0CC7B4B9984E5729F9E9262983672C1F",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0062",
+      "uuid": "075961876DF46660AC58B9E969E251EC",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0063",
+      "uuid": "ADD71292C647C63D7C5349E6AC585B90",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0064",
+      "uuid": "7C4C3648C8FEB030591EE8783F078CC3",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0065",
+      "uuid": "A0522C44A880511CC0BE44BEB31D4A7F",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0066",
+      "uuid": "8274448444509B2B5F8E12E33394983A",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0067",
+      "uuid": "9D0137FE50B05524E5B9009E879A7735",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0068",
+      "uuid": "7B23F7BC33BDD00C5066C4444A0F42FB",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0069",
+      "uuid": "02B5D6A37478FF44FDC231C98290976F",
+      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
+      "room_uuids": [
+        "F315BA4B5E98987A56A5FF11496FEAF9"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0070",
+      "uuid": "504983426612BE09090636965341FDC9",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0071",
+      "uuid": "C3EC17E999BC446D41C1B8772D7002F2",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0072",
+      "uuid": "B1C7503CAC9B3BC7A26DB3137B45ED38",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0073",
+      "uuid": "A3E37EC6AFBDE9AF1707B7C66E225655",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0074",
+      "uuid": "14833DA487CF25C9514F7EDD89CE758F",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0075",
+      "uuid": "9DD0C33F5659FE77A8A64441A3CBBBDC",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0076",
+      "uuid": "03B548C373781CCAA096A68677F6777A",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0077",
+      "uuid": "89AE26C445060569118EFC7A256C3512",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0078",
+      "uuid": "61822DE6AB4D4CFF2BD247CF346D56A0",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0079",
+      "uuid": "0B4C80B1F8D397276002EDA2AE92D7AC",
+      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
+      "room_uuids": [
+        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0080",
+      "uuid": "F9E22595772DDA2E1AAB404C81FBE361",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0081",
+      "uuid": "3651C8BBDCF97559F7C86B113F722037",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0082",
+      "uuid": "2F98C82A423D5C991704C1EBF82807EA",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0083",
+      "uuid": "8CFCE53CD30F09C6C54F6C84E1DE2DB1",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0084",
+      "uuid": "D8EAEC1D9379344E279CE9ED7F18D4FB",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0085",
+      "uuid": "10A3524C3618DF7B5119676D23040063",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0086",
+      "uuid": "4A92CE7F1D2494B4C636BE0E8BC8B955",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0087",
+      "uuid": "BAABA3B55395E08E74CADE1E88C0ACE3",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0088",
+      "uuid": "EF5E793278B90C67A1AADAB1F4E0D8B0",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0089",
+      "uuid": "AA9DDC113514787ED1E78D8904DBF0C8",
+      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
+      "room_uuids": [
+        "D0C9140C6437F4CD43F0DD0FD32A148E"
+      ],
+      "labels": [
+        "DOOR_FRAME"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0090",
+      "uuid": "098FB49D5B08F92B8BBA3B1BC6DDFEF3",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0091",
+      "uuid": "39A0E347B62B622EC15FB67F655A53A8",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0092",
+      "uuid": "969CBC92051D670BD7A3C93868006CCF",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0093",
+      "uuid": "4B0BC4DED66BF9900CD126D1BCEC63FF",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0094",
+      "uuid": "0A243FB0907734CDF465FD888EC9B73F",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0095",
+      "uuid": "12F3B3AEE5E8483DD292EA9BD2A53E2E",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0096",
+      "uuid": "137FC5F22A73CDD772A58D1F3BD8506F",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0097",
+      "uuid": "FA36B9CC6E2F856B9CBD769A4BD1DC9B",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0098",
+      "uuid": "C2C75AE4E62D51AD4CF817BB0B6A4E61",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0099",
+      "uuid": "A36A6D8BE8A165F739ADC31BD46B8E9B",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0100",
+      "uuid": "514D999B22472A8C90A67C34414FD6F9",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0101",
+      "uuid": "A0221067444392ABEA19982B0358B64C",
+      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
+      "room_uuids": [
+        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0102",
+      "uuid": "06C07B6B797A169092B81F1E4730A773",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0103",
+      "uuid": "5B5A8F8FDB3B5DBBF380A90D6BDBA3D9",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0104",
+      "uuid": "9DD7D9F8E092FBDDD82135C6A7C2306E",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0105",
+      "uuid": "C5F04601839CC87E6BE0061BA91B7D97",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0106",
+      "uuid": "3315E98D8E1C8D8588F809A3015460D1",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0107",
+      "uuid": "2688B28FF204AF7E2DF20015EA5CE1A9",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0108",
+      "uuid": "2761845185A8790822C869AE38516A8D",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0109",
+      "uuid": "1C34519E6595B8F7D07CF26A2CCE3C89",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0110",
+      "uuid": "184DD1340E06B4876506A13E1A8C85C4",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0111",
+      "uuid": "E58EEA28D11F094B1BCA5DFED8DE2B1B",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0112",
+      "uuid": "435F1B046328D0DCF17D6B829C49353F",
+      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
+      "room_uuids": [
+        "99E53403FDD96E22B6245EC8AA433F13"
+      ],
+      "labels": [
+        "DOOR_FRAME"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0113",
+      "uuid": "6F3A302F64F635F58166E0740851850C",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0114",
+      "uuid": "9F2142F47A3E2B80C41841966237BA4D",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0115",
+      "uuid": "467A8D551E25AE8E85547EC0C8D4F0EE",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0116",
+      "uuid": "858CE46C1BDC2D6A9236FE0AC9D63638",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0117",
+      "uuid": "E03C7965F8327D9E14F55ABFAF56D468",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0118",
+      "uuid": "F022D0D1B6ABBAE21E915397494BEB28",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0119",
+      "uuid": "1BF6B7E87B0452A1BDCA2E50C54DD871",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0120",
+      "uuid": "7744FD62CD7F38E4971B2D3B3D51A324",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0121",
+      "uuid": "4FC9D540352C210F0C488262DE225C86",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0122",
+      "uuid": "4EC562574E0AAF61B4F50F6AA7DEFEC8",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0123",
+      "uuid": "7B203BCC78A71D19078E6F5197E3DC83",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0124",
+      "uuid": "524BC9A36D595E908813BF7D518131FE",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0125",
+      "uuid": "AAA506203699A5EC4E9A366ECF531DE4",
+      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
+      "room_uuids": [
+        "983FE3C4A645D286F5EBD27F7F868BF1"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    },
+    {
+      "name": "anchor_0126",
+      "uuid": "D6544DAC879CCC0CEAFBDFAAF7C00530",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "FLOOR"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0127",
+      "uuid": "A8D79D9A9CD73F4AE6BE9C982E2862B0",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0128",
+      "uuid": "07C653F5D60AD2877EAB0E9827F841D1",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0129",
+      "uuid": "D274BB0EE48FB87D7847022E0E0422B9",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0130",
+      "uuid": "CD02C2AD10FDCCBB3DC0E6FB1E4EB568",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0131",
+      "uuid": "B5D823DD03578BD521787D9314ACB410",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0132",
+      "uuid": "B130004551F82CF2DA0EBA79DB28BECD",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0133",
+      "uuid": "2FA3E1DB893FE0087E1FCAF13049A379",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0134",
+      "uuid": "F7DFEAC0AFA560D645FADA9B4C415B92",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0135",
+      "uuid": "B0D94B5F147B6817C54419B2DB7D9C5B",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0136",
+      "uuid": "A3EE066547CEC8F2844ED191EED1CEC0",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0137",
+      "uuid": "9FD41D841143C5B45D7D9FF711A83140",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0138",
+      "uuid": "05EE47BC1F78A16E7D4BB5E830B310FB",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0139",
+      "uuid": "921A6C08AD971E42E704108902E59E4B",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_FACE"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0140",
+      "uuid": "90BB125708791B28DB086F2F7ABCE315",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "CEILING"
+      ],
+      "geometry": "extruded_plane",
+      "collision": true
+    },
+    {
+      "name": "anchor_0141",
+      "uuid": "122469B68D755808549049B92C42946B",
+      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
+      "room_uuids": [
+        "D66FCD4F344CD30FE8D1242C286FA4D7"
+      ],
+      "labels": [
+        "WALL_ART"
+      ],
+      "geometry": "extruded_plane",
+      "collision": false
+    }
+  ]
+}

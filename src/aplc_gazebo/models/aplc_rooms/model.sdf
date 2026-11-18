@@ -1,0 +1,2699 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="aplc_rooms">
+    <static>true</static>
+    <link name="anchor_0000">
+      <visual name="anchor_0000_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0000.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0000_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0000.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0001">
+      <visual name="anchor_0001_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0001.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0001_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0001.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0002">
+      <visual name="anchor_0002_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0002.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0002_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0002.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0003">
+      <visual name="anchor_0003_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0003.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0003_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0003.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0004">
+      <visual name="anchor_0004_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0004.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0004_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0004.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0005">
+      <visual name="anchor_0005_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0005.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0005_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0005.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0006">
+      <visual name="anchor_0006_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0006.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0006_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0006.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0007">
+      <visual name="anchor_0007_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0007.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0007_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0007.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0008">
+      <visual name="anchor_0008_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0008.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0008_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0008.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0009">
+      <visual name="anchor_0009_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0009.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.1 0.7 0.2 1</ambient>
+          <diffuse>0.1 0.7 0.2 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0010">
+      <visual name="anchor_0010_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0010.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0010_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0010.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0011">
+      <visual name="anchor_0011_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0011.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0011_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0011.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0012">
+      <visual name="anchor_0012_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0012.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0012_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0012.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0013">
+      <visual name="anchor_0013_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0013.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0013_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0013.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0014">
+      <visual name="anchor_0014_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0014.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0014_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0014.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0015">
+      <visual name="anchor_0015_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0015.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0015_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0015.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0016">
+      <visual name="anchor_0016_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0016.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0016_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0016.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0017">
+      <visual name="anchor_0017_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0017.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0017_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0017.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0018">
+      <visual name="anchor_0018_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0018.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0019">
+      <visual name="anchor_0019_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0019.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0020">
+      <visual name="anchor_0020_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0020.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0020_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0020.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0021">
+      <visual name="anchor_0021_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0021.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0021_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0021.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0022">
+      <visual name="anchor_0022_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0022.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0022_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0022.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0023">
+      <visual name="anchor_0023_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0023.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0023_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0023.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0024">
+      <visual name="anchor_0024_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0024.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0024_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0024.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0025">
+      <visual name="anchor_0025_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0025.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0025_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0025.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0026">
+      <visual name="anchor_0026_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0026.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0027">
+      <visual name="anchor_0027_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0027.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0028">
+      <visual name="anchor_0028_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0028.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0028_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0028.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0029">
+      <visual name="anchor_0029_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0029.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0029_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0029.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0030">
+      <visual name="anchor_0030_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0030.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0030_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0030.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0031">
+      <visual name="anchor_0031_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0031.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0031_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0031.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0032">
+      <visual name="anchor_0032_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0032.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0032_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0032.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0033">
+      <visual name="anchor_0033_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0033.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0033_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0033.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0034">
+      <visual name="anchor_0034_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0034.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0034_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0034.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0035">
+      <visual name="anchor_0035_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0035.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0035_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0035.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0036">
+      <visual name="anchor_0036_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0036.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.1 0.7 0.2 1</ambient>
+          <diffuse>0.1 0.7 0.2 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0037">
+      <visual name="anchor_0037_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0037.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0037_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0037.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0038">
+      <visual name="anchor_0038_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0038.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0038_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0038.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0039">
+      <visual name="anchor_0039_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0039.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0039_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0039.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0040">
+      <visual name="anchor_0040_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0040.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0040_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0040.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0041">
+      <visual name="anchor_0041_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0041.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0041_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0041.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0042">
+      <visual name="anchor_0042_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0042.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0042_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0042.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0043">
+      <visual name="anchor_0043_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0043.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0043_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0043.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0044">
+      <visual name="anchor_0044_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0044.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0044_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0044.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0045">
+      <visual name="anchor_0045_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0045.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0045_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0045.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0046">
+      <visual name="anchor_0046_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0046.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0046_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0046.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0047">
+      <visual name="anchor_0047_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0047.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0047_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0047.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0048">
+      <visual name="anchor_0048_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0048.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0048_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0048.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0049">
+      <visual name="anchor_0049_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0049.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0049_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0049.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0050">
+      <visual name="anchor_0050_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0050.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0050_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0050.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0051">
+      <visual name="anchor_0051_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0051.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0051_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0051.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0052">
+      <visual name="anchor_0052_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0052.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0052_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0052.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0053">
+      <visual name="anchor_0053_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0053.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0053_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0053.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0054">
+      <visual name="anchor_0054_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0054.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0054_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0054.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0055">
+      <visual name="anchor_0055_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0055.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0055_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0055.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0056">
+      <visual name="anchor_0056_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0056.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0057">
+      <visual name="anchor_0057_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0057.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0058">
+      <visual name="anchor_0058_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0058.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0058_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0058.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0059">
+      <visual name="anchor_0059_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0059.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0059_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0059.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0060">
+      <visual name="anchor_0060_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0060.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0060_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0060.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0061">
+      <visual name="anchor_0061_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0061.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0061_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0061.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0062">
+      <visual name="anchor_0062_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0062.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0062_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0062.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0063">
+      <visual name="anchor_0063_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0063.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0063_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0063.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0064">
+      <visual name="anchor_0064_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0064.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0064_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0064.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0065">
+      <visual name="anchor_0065_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0065.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0065_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0065.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0066">
+      <visual name="anchor_0066_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0066.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0066_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0066.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0067">
+      <visual name="anchor_0067_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0067.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0067_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0067.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0068">
+      <visual name="anchor_0068_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0068.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0069">
+      <visual name="anchor_0069_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0069.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0070">
+      <visual name="anchor_0070_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0070.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0070_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0070.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0071">
+      <visual name="anchor_0071_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0071.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0071_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0071.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0072">
+      <visual name="anchor_0072_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0072.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0072_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0072.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0073">
+      <visual name="anchor_0073_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0073.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0073_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0073.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0074">
+      <visual name="anchor_0074_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0074.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0074_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0074.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0075">
+      <visual name="anchor_0075_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0075.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0075_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0075.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0076">
+      <visual name="anchor_0076_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0076.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0076_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0076.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0077">
+      <visual name="anchor_0077_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0077.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0077_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0077.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0078">
+      <visual name="anchor_0078_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0078.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0079">
+      <visual name="anchor_0079_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0079.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0080">
+      <visual name="anchor_0080_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0080.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0080_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0080.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0081">
+      <visual name="anchor_0081_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0081.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0081_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0081.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0082">
+      <visual name="anchor_0082_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0082.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0082_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0082.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0083">
+      <visual name="anchor_0083_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0083.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0083_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0083.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0084">
+      <visual name="anchor_0084_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0084.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0084_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0084.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0085">
+      <visual name="anchor_0085_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0085.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0085_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0085.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0086">
+      <visual name="anchor_0086_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0086.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0086_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0086.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0087">
+      <visual name="anchor_0087_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0087.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0087_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0087.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0088">
+      <visual name="anchor_0088_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0088.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0089">
+      <visual name="anchor_0089_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0089.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.1 0.7 0.2 1</ambient>
+          <diffuse>0.1 0.7 0.2 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0090">
+      <visual name="anchor_0090_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0090.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0090_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0090.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0091">
+      <visual name="anchor_0091_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0091.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0091_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0091.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0092">
+      <visual name="anchor_0092_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0092.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0092_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0092.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0093">
+      <visual name="anchor_0093_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0093.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0093_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0093.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0094">
+      <visual name="anchor_0094_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0094.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0094_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0094.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0095">
+      <visual name="anchor_0095_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0095.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0095_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0095.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0096">
+      <visual name="anchor_0096_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0096.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0096_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0096.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0097">
+      <visual name="anchor_0097_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0097.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0097_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0097.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0098">
+      <visual name="anchor_0098_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0098.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0098_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0098.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0099">
+      <visual name="anchor_0099_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0099.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0099_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0099.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0100">
+      <visual name="anchor_0100_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0100.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0101">
+      <visual name="anchor_0101_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0101.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0102">
+      <visual name="anchor_0102_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0102.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0102_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0102.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0103">
+      <visual name="anchor_0103_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0103.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0103_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0103.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0104">
+      <visual name="anchor_0104_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0104.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0104_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0104.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0105">
+      <visual name="anchor_0105_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0105.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0105_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0105.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0106">
+      <visual name="anchor_0106_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0106.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0106_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0106.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0107">
+      <visual name="anchor_0107_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0107.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0107_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0107.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0108">
+      <visual name="anchor_0108_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0108.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0108_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0108.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0109">
+      <visual name="anchor_0109_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0109.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0109_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0109.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0110">
+      <visual name="anchor_0110_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0110.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0110_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0110.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0111">
+      <visual name="anchor_0111_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0111.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0112">
+      <visual name="anchor_0112_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0112.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.1 0.7 0.2 1</ambient>
+          <diffuse>0.1 0.7 0.2 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0113">
+      <visual name="anchor_0113_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0113.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0113_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0113.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0114">
+      <visual name="anchor_0114_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0114.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0114_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0114.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0115">
+      <visual name="anchor_0115_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0115.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0115_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0115.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0116">
+      <visual name="anchor_0116_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0116.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0116_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0116.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0117">
+      <visual name="anchor_0117_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0117.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0117_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0117.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0118">
+      <visual name="anchor_0118_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0118.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0118_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0118.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0119">
+      <visual name="anchor_0119_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0119.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0119_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0119.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0120">
+      <visual name="anchor_0120_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0120.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0120_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0120.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0121">
+      <visual name="anchor_0121_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0121.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0121_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0121.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0122">
+      <visual name="anchor_0122_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0122.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0122_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0122.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0123">
+      <visual name="anchor_0123_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0123.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0123_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0123.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0124">
+      <visual name="anchor_0124_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0124.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0125">
+      <visual name="anchor_0125_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0125.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="anchor_0126">
+      <visual name="anchor_0126_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0126.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.55 1</ambient>
+          <diffuse>0.55 0.55 0.55 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0126_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0126.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0127">
+      <visual name="anchor_0127_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0127.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0127_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0127.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0128">
+      <visual name="anchor_0128_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0128.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0128_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0128.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0129">
+      <visual name="anchor_0129_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0129.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0129_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0129.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0130">
+      <visual name="anchor_0130_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0130.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0130_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0130.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0131">
+      <visual name="anchor_0131_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0131.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0131_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0131.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0132">
+      <visual name="anchor_0132_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0132.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0132_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0132.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0133">
+      <visual name="anchor_0133_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0133.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0133_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0133.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0134">
+      <visual name="anchor_0134_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0134.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0134_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0134.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0135">
+      <visual name="anchor_0135_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0135.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0135_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0135.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0136">
+      <visual name="anchor_0136_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0136.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0136_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0136.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0137">
+      <visual name="anchor_0137_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0137.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0137_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0137.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0138">
+      <visual name="anchor_0138_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0138.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0138_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0138.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0139">
+      <visual name="anchor_0139_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0139.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.85 1</ambient>
+          <diffuse>0.8 0.8 0.85 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0139_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0139.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0140">
+      <visual name="anchor_0140_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0140.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.6 0.6 0.7 1</ambient>
+          <diffuse>0.6 0.6 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="anchor_0140_collision">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0140.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="anchor_0141">
+      <visual name="anchor_0141_visual">
+        <geometry>
+          <mesh>
+            <uri>model://aplc_rooms/meshes/anchor_0141.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0.05 1</ambient>
+          <diffuse>1 0.35 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
