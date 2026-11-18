@@ -1,12 +1,14 @@
 <?xml version="1.0" ?>
 <!-- APLC world from the Quest building capture of 2026-11-04 (maps/quest_20261104.scene.json).
 
-     The room geometry is the model aplc_rooms (models/aplc_rooms), exported unchanged by
-     the scene converter:
+     The room geometry is the model aplc_rooms (models/aplc_rooms), exported by the scene
+     converter with only the ceilings removed:
        cd tools/scene_converter
        python3 -m aplc_scene gazebo ../../maps/quest_20261104.scene.json --output <new folder>
-       then move <new folder>/aplc_rooms to src/aplc_gazebo/models/ and set "source" in
-       anchors.json to the repo-relative maps/quest_20261104.scene.json.
+       then move <new folder>/aplc_rooms to src/aplc_gazebo/models/, set "source" in
+       anchors.json to the repo-relative maps/quest_20261104.scene.json and remove the
+       ceilings, so the robot is visible from above:
+       python3 src/aplc_gazebo/scripts/remove_ceilings.py src/aplc_gazebo/models/aplc_rooms
      The converter's own world.sdf is not used: it lacks the Sensors and Imu systems the
      robot's IMU needs.
 
@@ -14,12 +16,14 @@
      Quest pose), so launch it without the camera: camera:=false.
 
      Geometry notes (from the converter): 12 rooms on several floors, walls and floors
-     are solid, door openings are not cut, no stairs. Each room is closed, so the robot
-     stays in the room it spawns in.
+     are solid, ceilings removed, door openings are not cut, no stairs. The robot stays in
+     the room it spawns in.
 
-     Spawn room: 042E28C6 (25 m2, floor top at z ~0, ceiling at 2.71 m). Point with the
-     most clearance (1.63 m to the nearest wall): x -5.55, y -0.96, yaw 0 (along the long
-     axis). Spawn with z 0.05. -->
+     Spawn room: 8120258E, on the top storey (about 7 x 6.8 m, floor top at z 3.20), so no
+     other room's floor hides the robot from above. Point with the most clearance (3.1 m to
+     the nearest wall): x -2.89, y 1.07, yaw 0. Spawn with z 3.25:
+       x:=-2.89 y:=1.07 z:=3.25 yaw:=0.0 car:=false camera:=false
+     (The ground-floor room 042E28C6 lies under this room's floor.) -->
 <sdf version="1.9">
   <world name="quest_20261104">
     <physics name="1ms" type="ignored">
@@ -40,27 +44,13 @@
       <shadows>false</shadows>
     </scene>
 
-    <!-- Shadows off, so the sun also lights the rooms through their ceilings. -->
+    <!-- Shadows off, so the sun lights the floors evenly between the walls. -->
     <light type="directional" name="sun">
       <cast_shadows>false</cast_shadows>
       <pose>0 0 10 0 0 0</pose>
       <diffuse>0.8 0.8 0.8 1</diffuse>
       <direction>-0.5 0.2 -1</direction>
     </light>
-    <!-- Ceiling lights in the spawn room; the captured rooms are closed by ceilings. -->
-    <light type="point" name="spawn_room_light_west">
-      <pose>-6.0 -1.0 2.4 0 0 0</pose>
-      <diffuse>0.7 0.7 0.65 1</diffuse>
-      <attenuation><range>10</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation>
-      <cast_shadows>false</cast_shadows>
-    </light>
-    <light type="point" name="spawn_room_light_east">
-      <pose>-1.5 -1.0 2.4 0 0 0</pose>
-      <diffuse>0.7 0.7 0.65 1</diffuse>
-      <attenuation><range>10</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation>
-      <cast_shadows>false</cast_shadows>
-    </light>
-
     <include>
       <uri>model://aplc_rooms</uri>
     </include>

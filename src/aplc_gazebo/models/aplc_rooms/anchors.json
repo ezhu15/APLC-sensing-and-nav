@@ -8,7 +8,8 @@
   "plane_thickness_m": 0.02,
   "warnings": [
     "Openings are not cut into walls/floors; no stair geometry is inferred.",
-    "Plane thickness is assumed, not measured. Review collision geometry before navigation."
+    "Plane thickness is assumed, not measured. Review collision geometry before navigation.",
+    "Ceilings (CEILING anchors) removed by src/aplc_gazebo/scripts/remove_ceilings.py."
   ],
   "anchors": [
     {
@@ -20,19 +21,6 @@
       ],
       "labels": [
         "WALL_FACE"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
-      "name": "anchor_0001",
-      "uuid": "6EA232A29C6E64FE6002504D610022AE",
-      "room_uuid": "8120258E8339FAF48F89377E60453F6C",
-      "room_uuids": [
-        "8120258E8339FAF48F89377E60453F6C"
-      ],
-      "labels": [
-        "CEILING"
       ],
       "geometry": "extruded_plane",
       "collision": true
@@ -194,19 +182,6 @@
       "collision": true
     },
     {
-      "name": "anchor_0014",
-      "uuid": "C946AF7BB471FC1C51063BF985DFF2A9",
-      "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
-      "room_uuids": [
-        "CC9828CADF46A7197108C95BE44294B9"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
       "name": "anchor_0015",
       "uuid": "1105F0A1E80388BECC1D758B4CF1E12C",
       "room_uuid": "CC9828CADF46A7197108C95BE44294B9",
@@ -324,19 +299,6 @@
       "collision": true
     },
     {
-      "name": "anchor_0024",
-      "uuid": "A159D5700C22D4CB9082C9E39B0162A7",
-      "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
-      "room_uuids": [
-        "E80FADAF34A8AB9806DA8904219C04C0"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
       "name": "anchor_0025",
       "uuid": "3E6C2E311DCAE66FCFA78DCED848D802",
       "room_uuid": "E80FADAF34A8AB9806DA8904219C04C0",
@@ -384,19 +346,6 @@
       ],
       "labels": [
         "WALL_FACE"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
-      "name": "anchor_0029",
-      "uuid": "FA89A2D3E95229C5FBA313798E16C33E",
-      "room_uuid": "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354",
-      "room_uuids": [
-        "3AD7CDE0B0DF0DDC6C76C2DBEAEF8354"
-      ],
-      "labels": [
-        "CEILING"
       ],
       "geometry": "extruded_plane",
       "collision": true
@@ -727,19 +676,6 @@
       "collision": true
     },
     {
-      "name": "anchor_0055",
-      "uuid": "7CE85DEE6D9C6821F6FD832F7F4FF57A",
-      "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
-      "room_uuids": [
-        "042E28C610A8CAB5553E6198302A5B7A"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
       "name": "anchor_0056",
       "uuid": "AF7132B1534F8DDE6529D90308C0C212",
       "room_uuid": "042E28C610A8CAB5553E6198302A5B7A",
@@ -764,19 +700,6 @@
       ],
       "geometry": "extruded_plane",
       "collision": false
-    },
-    {
-      "name": "anchor_0058",
-      "uuid": "B53B405BEB6F10E79BE179731120053C",
-      "room_uuid": "F315BA4B5E98987A56A5FF11496FEAF9",
-      "room_uuids": [
-        "F315BA4B5E98987A56A5FF11496FEAF9"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
     },
     {
       "name": "anchor_0059",
@@ -974,19 +897,6 @@
       "collision": true
     },
     {
-      "name": "anchor_0074",
-      "uuid": "14833DA487CF25C9514F7EDD89CE758F",
-      "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
-      "room_uuids": [
-        "09FEDC1B55E377F8597EE2C4B9DD9EEB"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
       "name": "anchor_0075",
       "uuid": "9DD0C33F5659FE77A8A64441A3CBBBDC",
       "room_uuid": "09FEDC1B55E377F8597EE2C4B9DD9EEB",
@@ -1143,19 +1053,6 @@
       "collision": true
     },
     {
-      "name": "anchor_0087",
-      "uuid": "BAABA3B55395E08E74CADE1E88C0ACE3",
-      "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
-      "room_uuids": [
-        "D0C9140C6437F4CD43F0DD0FD32A148E"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
       "name": "anchor_0088",
       "uuid": "EF5E793278B90C67A1AADAB1F4E0D8B0",
       "room_uuid": "D0C9140C6437F4CD43F0DD0FD32A148E",
@@ -1180,19 +1077,6 @@
       ],
       "geometry": "extruded_plane",
       "collision": false
-    },
-    {
-      "name": "anchor_0090",
-      "uuid": "098FB49D5B08F92B8BBA3B1BC6DDFEF3",
-      "room_uuid": "9C187F0BA4DC6C36C5BB52718A9DCF4F",
-      "room_uuids": [
-        "9C187F0BA4DC6C36C5BB52718A9DCF4F"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
     },
     {
       "name": "anchor_0091",
@@ -1336,19 +1220,6 @@
       ],
       "geometry": "extruded_plane",
       "collision": false
-    },
-    {
-      "name": "anchor_0102",
-      "uuid": "06C07B6B797A169092B81F1E4730A773",
-      "room_uuid": "99E53403FDD96E22B6245EC8AA433F13",
-      "room_uuids": [
-        "99E53403FDD96E22B6245EC8AA433F13"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
     },
     {
       "name": "anchor_0103",
@@ -1528,19 +1399,6 @@
       ],
       "labels": [
         "WALL_FACE"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
-      "name": "anchor_0117",
-      "uuid": "E03C7965F8327D9E14F55ABFAF56D468",
-      "room_uuid": "983FE3C4A645D286F5EBD27F7F868BF1",
-      "room_uuids": [
-        "983FE3C4A645D286F5EBD27F7F868BF1"
-      ],
-      "labels": [
-        "CEILING"
       ],
       "geometry": "extruded_plane",
       "collision": true
@@ -1832,19 +1690,6 @@
       "collision": true
     },
     {
-      "name": "anchor_0140",
-      "uuid": "90BB125708791B28DB086F2F7ABCE315",
-      "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
-      "room_uuids": [
-        "D66FCD4F344CD30FE8D1242C286FA4D7"
-      ],
-      "labels": [
-        "CEILING"
-      ],
-      "geometry": "extruded_plane",
-      "collision": true
-    },
-    {
       "name": "anchor_0141",
       "uuid": "122469B68D755808549049B92C42946B",
       "room_uuid": "D66FCD4F344CD30FE8D1242C286FA4D7",
@@ -1857,5 +1702,8 @@
       "geometry": "extruded_plane",
       "collision": false
     }
+  ],
+  "removed_labels": [
+    "CEILING"
   ]
 }
