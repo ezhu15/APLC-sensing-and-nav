@@ -20,8 +20,10 @@ Starts:
 - quest:=false: EKF 1 only, placed in the map by a static map -> odom equal to the spawn
   pose (Gazebo's world origin is the map origin, and EKF 1's odom frame starts where the
   robot spawns).
-- Trails for RViz: /paths/ground_truth (Gazebo's true pose, frame map) and
-  /paths/odometry_filtered (the EKF, frame odom).
+- Trails for RViz, all in frame map: /paths/ground_truth (Gazebo's true pose),
+  /paths/ekf1 (EKF 1, /odometry/filtered, placed in the map with only the fixed spawn
+  offset, so it shows the wheel + IMU estimate without any Quest correction) and
+  /paths/ekf2 (EKF 2, /odometry/map; quest:=true).
 - RViz with rviz/quest_sim.rviz (fixed frame map).
 
     ros2 launch aplc_bringup quest_sim.launch.py
@@ -35,6 +37,7 @@ from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 
@@ -128,10 +131,21 @@ def generate_launch_description():
             parameters=[{'use_sim_time': True, 'odom_topic': '/ground_truth/odom',
                          'path_topic': '/paths/ground_truth', 'frame_id': 'map'}],
         ),
+        # EKF 1 in the map with only the spawn offset (not through map -> odom, which EKF 2
+        # corrects): sparser points, drawn as arrows in RViz.
         Node(
-            package='aplc_bringup', executable='odom_path', name='odometry_filtered_path', output='screen',
+            package='aplc_bringup', executable='odom_path', name='ekf1_path', output='screen',
             parameters=[{'use_sim_time': True, 'odom_topic': '/odometry/filtered',
-                         'path_topic': '/paths/odometry_filtered'}],
+                         'path_topic': '/paths/ekf1', 'frame_id': 'map', 'min_step': 0.2,
+                         'offset_x': ParameterValue(x, value_type=float),
+                         'offset_y': ParameterValue(y, value_type=float),
+                         'offset_z': ParameterValue(floor_z, value_type=float),
+                         'offset_yaw': ParameterValue(yaw, value_type=float)}],
+        ),
+        Node(
+            package='aplc_bringup', executable='odom_path', name='ekf2_path', output='screen',
+            parameters=[{'use_sim_time': True, 'odom_topic': '/odometry/map', 'path_topic': '/paths/ekf2'}],
+            condition=IfCondition(LaunchConfiguration('quest')),
         ),
 
         Node(

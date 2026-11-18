@@ -12,7 +12,7 @@ Panels:
 Visualization Manager:
   Class: ""
   Displays:
-    # Grid on the floor of the spawn room: it follows odom, whose origin is the spawn pose.
+    # Grid in the map at the spawn room's floor height (3.2 m).
     - Alpha: 0.3
       Cell Size: 1
       Class: rviz_default_plugins/Grid
@@ -21,15 +21,15 @@ Visualization Manager:
       Line Style:
         Line Width: 0.03
         Value: Lines
-      Name: Grid (odom)
+      Name: Grid (map, floor 3.2 m)
       Normal Cell Count: 0
       Offset:
         X: 0
         Y: 0
-        Z: 0
+        Z: 3.2
       Plane: XY
       Plane Cell Count: 20
-      Reference Frame: odom
+      Reference Frame: <Fixed Frame>
       Value: true
     - Class: rviz_default_plugins/MarkerArray
       Enabled: true
@@ -78,26 +78,29 @@ Visualization Manager:
       Show Names: true
       Update Interval: 0
       Value: true
-    - Alpha: 1
+    # Three trails in frame map, told apart by style as well as colour:
+    #   truth = wide translucent band, EKF 2 = thin solid line on top of it,
+    #   EKF 1 = 1-pixel line with a heading arrow every 0.2 m.
+    - Alpha: 0.45
       Buffer Length: 1
       Class: rviz_default_plugins/Path
       Color: 230; 40; 40
       Enabled: true
-      Head Diameter: 0.3
-      Head Length: 0.2
+      Head Diameter: 0.08
+      Head Length: 0.06
       Length: 0.3
       Line Style: Billboards
-      Line Width: 0.04
-      Name: 'Path: ground truth (Gazebo)'
+      Line Width: 0.12
+      Name: 'Truth (Gazebo): wide red band'
       Offset:
         X: 0
         Y: 0
-        Z: 0.02
+        Z: 0.01
       Pose Color: 230; 40; 40
       Pose Style: None
       Radius: 0.03
-      Shaft Diameter: 0.1
-      Shaft Length: 0.1
+      Shaft Diameter: 0.025
+      Shaft Length: 0.14
       Topic:
         Depth: 5
         Durability Policy: Transient Local
@@ -109,30 +112,58 @@ Visualization Manager:
     - Alpha: 1
       Buffer Length: 1
       Class: rviz_default_plugins/Path
-      Color: 40; 120; 255
+      Color: 40; 220; 90
       Enabled: true
-      Head Diameter: 0.3
-      Head Length: 0.2
+      Head Diameter: 0.08
+      Head Length: 0.06
       Length: 0.3
       Line Style: Billboards
-      Line Width: 0.04
-      Name: 'Path: /odometry/filtered (EKF)'
+      Line Width: 0.03
+      Name: 'EKF 2 (map, with Quest): thin green line'
       Offset:
         X: 0
         Y: 0
-        Z: 0.04
-      Pose Color: 40; 120; 255
+        Z: 0.03
+      Pose Color: 40; 220; 90
       Pose Style: None
       Radius: 0.03
-      Shaft Diameter: 0.1
-      Shaft Length: 0.1
+      Shaft Diameter: 0.025
+      Shaft Length: 0.14
       Topic:
         Depth: 5
         Durability Policy: Transient Local
         Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /paths/odometry_filtered
+        Value: /paths/ekf2
+      Value: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 60; 140; 255
+      Enabled: true
+      Head Diameter: 0.08
+      Head Length: 0.06
+      Length: 0.3
+      Line Style: Lines
+      Line Width: 0.03
+      Name: 'EKF 1 only (wheels + IMU): blue line + arrows'
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.05
+      Pose Color: 60; 140; 255
+      Pose Style: Arrows
+      Radius: 0.03
+      Shaft Diameter: 0.025
+      Shaft Length: 0.14
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /paths/ekf1
       Value: true
   Enabled: true
   Global Options:
