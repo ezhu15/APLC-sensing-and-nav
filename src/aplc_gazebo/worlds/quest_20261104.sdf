@@ -22,7 +22,8 @@
      Spawn room: 8120258E, on the top storey (about 7 x 6.8 m, floor top at z 3.20), so no
      other room's floor hides the robot from above. Point with the most clearance (3.1 m to
      the nearest wall): x -2.89, y 1.07, yaw 0. Spawn with z 3.25:
-       x:=-2.89 y:=1.07 z:=3.25 yaw:=0.0 car:=false camera:=false
+       x:=-2.89 y:=1.07 z:=3.25 yaw:=0.0 car:=false camera:=false imu_gyro_bias:=0.0
+     (aplc_bringup quest_sim.launch.py sets all of these.)
      (The ground-floor room 042E28C6 lies under this room's floor.) -->
 <sdf version="1.9">
   <world name="quest_20261104">

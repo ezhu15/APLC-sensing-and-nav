@@ -3,7 +3,10 @@
 Starts:
 - Gazebo with the robot, controllers and EKF (aplc_gazebo world.launch.py) in
   quest_20261104.sdf, without the camera and the parked car. Localization here uses only
-  the wheel encoders and the IMU (plus the simulated Quest pose later).
+  the wheel encoders and the IMU (plus the simulated Quest pose later). The simulated gyro
+  bias defaults to 0 here, as in mapping/localization (startup calibration assumed): with
+  world.launch.py's default 1 deg/s bias the EKF's heading turns 60 deg a minute while the
+  robot stands still, because the gyro is its only turn-rate input.
 - The captured scene as RViz markers in frame map (aplc_scene_ros scene_publisher),
   ceilings hidden.
 - TEMPORARY map -> odom: a static transform equal to the spawn pose. Gazebo's world origin
@@ -39,6 +42,11 @@ def generate_launch_description():
                               description='Floor height of the spawn room in the map (m). The robot is '
                                           'dropped from 5 cm above it.'),
 
+        DeclareLaunchArgument(
+            'imu_gyro_bias', default_value='0.0',
+            description='Simulated gyro bias (rad/s). Default 0 (startup calibration assumed); '
+                        '0.017453 is the uncalibrated 1 deg/s.'),
+
         # Gazebo + robot + EKF. Scoped so these arguments don't leak into the include.
         GroupAction(scoped=True, actions=[IncludeLaunchDescription(
             PythonLaunchDescriptionSource(PathJoinSubstitution([
@@ -49,6 +57,7 @@ def generate_launch_description():
                 'z': PythonExpression([floor_z, ' + 0.05']),
                 'car': 'false',
                 'camera': 'false',
+                'imu_gyro_bias': LaunchConfiguration('imu_gyro_bias'),
                 'gui': LaunchConfiguration('gui'),
                 'rviz': 'false',
             }.items(),

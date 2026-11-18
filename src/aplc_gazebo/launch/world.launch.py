@@ -83,7 +83,8 @@ def generate_launch_description():
             'world', default_value='house_1.sdf',
             choices=['house_1.sdf', 'house_ramp.sdf', 'quest_20261104.sdf'],
             description='Installed APLC world to load. quest_20261104.sdf is the Quest building capture '
-                        '(spawn with x:=-2.89 y:=1.07 z:=3.25 yaw:=0.0 car:=false camera:=false).',
+                        '(spawn with x:=-2.89 y:=1.07 z:=3.25 yaw:=0.0 car:=false camera:=false imu_gyro_bias:=0.0; '
+                        'or use aplc_bringup quest_sim.launch.py).',
         ),
         DeclareLaunchArgument('x', default_value='5.0', description='Robot spawn x position (m).'),
         DeclareLaunchArgument('y', default_value='-3.0', description='Robot spawn y position (m).'),
