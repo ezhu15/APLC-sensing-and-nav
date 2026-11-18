@@ -8,7 +8,10 @@
        then move <new folder>/aplc_rooms to src/aplc_gazebo/models/ and set "source" in
        anchors.json to the repo-relative maps/quest_20261104.scene.json.
      The converter's own world.sdf is not used: it lacks the Sensors and Imu systems the
-     robot's camera and IMU need, and its lighting saturates the camera indoors.
+     robot's IMU needs.
+
+     Localization in this world uses only the wheel encoders and the IMU (plus the simulated
+     Quest pose), so launch it without the camera: camera:=false.
 
      Geometry notes (from the converter): 12 rooms on several floors, walls and floors
      are solid, door openings are not cut, no stairs. Each room is closed, so the robot
@@ -32,18 +35,30 @@
     <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
 
     <scene>
-      <ambient>0.35 0.35 0.35 1</ambient>
+      <ambient>0.6 0.6 0.6 1</ambient>
       <background>0.70 0.80 0.95 1</background>
       <shadows>false</shadows>
     </scene>
 
-    <!-- Shadows off, so the sun lights the closed rooms through their ceilings. Brighter
-         settings saturate the camera on the near-white walls. -->
+    <!-- Shadows off, so the sun also lights the rooms through their ceilings. -->
     <light type="directional" name="sun">
       <cast_shadows>false</cast_shadows>
       <pose>0 0 10 0 0 0</pose>
-      <diffuse>0.6 0.6 0.6 1</diffuse>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
       <direction>-0.5 0.2 -1</direction>
+    </light>
+    <!-- Ceiling lights in the spawn room; the captured rooms are closed by ceilings. -->
+    <light type="point" name="spawn_room_light_west">
+      <pose>-6.0 -1.0 2.4 0 0 0</pose>
+      <diffuse>0.7 0.7 0.65 1</diffuse>
+      <attenuation><range>10</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light type="point" name="spawn_room_light_east">
+      <pose>-1.5 -1.0 2.4 0 0 0</pose>
+      <diffuse>0.7 0.7 0.65 1</diffuse>
+      <attenuation><range>10</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
     </light>
 
     <include>

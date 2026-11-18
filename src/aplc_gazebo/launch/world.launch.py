@@ -83,7 +83,7 @@ def generate_launch_description():
             'world', default_value='house_1.sdf',
             choices=['house_1.sdf', 'house_ramp.sdf', 'quest_20261104.sdf'],
             description='Installed APLC world to load. quest_20261104.sdf is the Quest building capture '
-                        '(spawn with x:=-5.55 y:=-0.96 z:=0.05 yaw:=0.0 car:=false).',
+                        '(spawn with x:=-5.55 y:=-0.96 z:=0.05 yaw:=0.0 car:=false camera:=false).',
         ),
         DeclareLaunchArgument('x', default_value='5.0', description='Robot spawn x position (m).'),
         DeclareLaunchArgument('y', default_value='-3.0', description='Robot spawn y position (m).'),
@@ -109,7 +109,9 @@ def generate_launch_description():
             'car_yaw', default_value='0.0',
             description='Car heading (rad); 0 points the front at the street, the trunk at the house.',
         ),
-        DeclareLaunchArgument('camera', default_value='true', description='Add the RGB-D camera.'),
+        DeclareLaunchArgument('camera', default_value='true',
+                              description='Add the RGB-D camera. false removes it from the robot (no camera '
+                                          'link, sensor or point cloud); use false for quest_20261104.sdf.'),
         DeclareLaunchArgument(
             'camera_model', default_value='d435', choices=['d435', 'd435i', 'd455'],
             description='RealSense model.',
