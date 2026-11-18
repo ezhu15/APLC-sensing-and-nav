@@ -1,7 +1,12 @@
 cmake_minimum_required(VERSION 3.8)
 project(aplc_localization)
 find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+# Service of the simulated Quest (scripts/simulate_quest.py).
+rosidl_generate_interfaces(${PROJECT_NAME} srv/QuestDropout.srv)
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/ekf_eval.py DESTINATION lib/${PROJECT_NAME} RENAME ekf_eval)
 install(PROGRAMS scripts/ekf_eval_drive.py DESTINATION lib/${PROJECT_NAME} RENAME ekf_eval_drive)
+install(PROGRAMS scripts/simulate_quest.py DESTINATION lib/${PROJECT_NAME} RENAME simulate_quest)
+ament_export_dependencies(rosidl_default_runtime)
 ament_package()

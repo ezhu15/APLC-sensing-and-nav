@@ -1,0 +1,6 @@
+# Stop the simulated Quest pose (simulate_quest) for this many seconds of sim time.
+# A new call replaces a dropout still running; 0 ends it now.
+float64 seconds
+---
+bool success
+string message

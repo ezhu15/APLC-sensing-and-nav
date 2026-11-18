@@ -12,6 +12,9 @@ Starts:
 - TEMPORARY map -> odom: a static transform equal to the spawn pose. Gazebo's world origin
   is the map origin, and the EKF's odom frame starts where the robot spawns, so this puts
   the robot in the right place in the map until a map-frame EKF replaces it.
+- The simulated Quest (aplc_localization simulate_quest, quest:=true): Gazebo's true pose,
+  delayed and noised, on /quest/robot_pose (frame map, 20 Hz). Dropout service:
+  /simulate_quest/dropout.
 - Trails for RViz: /paths/ground_truth (Gazebo's true pose, frame map) and
   /paths/odometry_filtered (the EKF, frame odom).
 - RViz with rviz/quest_sim.rviz (fixed frame map).
@@ -38,6 +41,8 @@ def generate_launch_description():
         DeclareLaunchArgument('x', default_value='-2.89', description='Spawn x in the map (m).'),
         DeclareLaunchArgument('y', default_value='1.07', description='Spawn y in the map (m).'),
         DeclareLaunchArgument('yaw', default_value='0.0', description='Spawn yaw in the map (rad).'),
+        DeclareLaunchArgument('quest', default_value='true',
+                              description='Run the simulated Quest pose (/quest/robot_pose).'),
         DeclareLaunchArgument('floor_z', default_value='3.2',
                               description='Floor height of the spawn room in the map (m). The robot is '
                                           'dropped from 5 cm above it.'),
@@ -70,6 +75,12 @@ def generate_launch_description():
             name='temporary_map_to_odom', output='screen',
             arguments=['--x', x, '--y', y, '--z', floor_z, '--yaw', yaw,
                        '--frame-id', 'map', '--child-frame-id', 'odom'],
+        ),
+
+        # Simulated Quest pose; parameters noise_xy, noise_yaw, delay, enabled, seed (see the node).
+        Node(
+            package='aplc_localization', executable='simulate_quest', name='simulate_quest', output='screen',
+            condition=IfCondition(LaunchConfiguration('quest')),
         ),
 
         # Captured scene in frame map, ceilings hidden.

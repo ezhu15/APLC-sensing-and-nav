@@ -6,6 +6,10 @@
   <maintainer email="shilpitha.t03@gmail.com">APLC Team</maintainer>
   <license>TODO</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <!-- srv/QuestDropout.srv (simulated Quest dropout service) -->
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+  <member_of_group>rosidl_interface_packages</member_of_group>
   <exec_depend>robot_localization</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
@@ -20,5 +24,6 @@
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-matplotlib</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
+  <!-- Simulated Quest (scripts/simulate_quest.py); also uses rclpy, geometry_msgs, nav_msgs -->
   <export><build_type>ament_cmake</build_type></export>
 </package>
