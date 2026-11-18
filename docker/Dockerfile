@@ -22,6 +22,9 @@ COPY src/aplc_gazebo/package.xml \
 COPY src/aplc_localization/package.xml \
     /tmp/dependencies/aplc_localization/package.xml
 
+COPY src/aplc_scene_ros/package.xml \
+    /tmp/dependencies/aplc_scene_ros/package.xml
+
 RUN source /opt/ros/jazzy/setup.bash \
     && rosdep update \
     && apt-get update \
