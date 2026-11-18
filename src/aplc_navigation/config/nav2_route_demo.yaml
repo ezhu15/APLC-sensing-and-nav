@@ -48,6 +48,18 @@ route_server:
     path_density: 0.05
     # Join the robot's start pose and the goal pose to the graph (not just node to node).
     prune_goal: true
+    # Start node = the graph node nearest the robot. The default (enable_nn_search: true)
+    # searches the global costmap outward from the robot for the nearest *reachable* node;
+    # beside the narrow front doorway that search returned a 1-node route with an empty
+    # path, and the robot sat on the landing (seen 18 November). The graph is small and
+    # every node is reachable, so plain nearest is enough.
+    enable_nn_search: false
+    # The Route Server drops the start node when the robot is already along the first
+    # edge (to avoid backtracking), and the path then begins at the next node. A robot
+    # that stopped 0.25 m short of "inside" (the goal tolerance) and was sent back out
+    # got a path starting on the landing, 2 m behind it through the doorway, and MPPI
+    # never reached it. Only drop the start node once the robot is 0.5 m past it.
+    min_prune_dist_from_start: 0.5
     max_iterations: 0
     costmap_topic: global_costmap/costmap_raw
     # ReroutingService: ros2 service call /route_server/ReroutingService/reroute std_srvs/srv/Trigger
@@ -109,7 +121,29 @@ controller_server:
       # the weighted average. It follows the route path but is not bound to it: the cost
       # critics push trajectories off the path around obstacles, the path critics pull
       # them back.
-      plugin: "nav2_mppi_controller::MPPIController"
+      # Rotation shim around MPPI: when a new path starts more than 1 rad away from the
+      # robot's heading, turn in place toward it first, then hand over to MPPI. MPPI
+      # alone blends turning with driving and could not make the 90 degree turn on the
+      # landing to face the door (stalled until the goal failed, seen 18 November).
+      # The MPPI settings below are read by the primary controller.
+      plugin: "nav2_rotation_shim_controller::RotationShimController"
+      primary_controller: "nav2_mppi_controller::MPPIController"
+      angular_dist_threshold: 1.0
+      angular_disengage_threshold: 0.3
+      forward_sampling_distance: 0.5
+      rotate_to_heading_angular_vel: 0.8
+      max_angular_accel: 1.0
+      simulate_ahead_time: 1.0
+      rotate_to_goal_heading: false
+      # Open loop: ramp the turn rate from the last command, not from the measured rate.
+      # Skid steering slips in place, so the measured rate lags; closed loop then capped
+      # each command at measured + accel * dt and the turn crawled at ~0.2 rad/s until
+      # the progress checker gave up (seen 18 November).
+      closed_loop: false
+      # Turn in place only at the start of each new path (route start, after a reroute).
+      # Turning in place at every sharp corner made the robot hug the wall at the ramp
+      # bottom on the way back up; MPPI handles corners on its own.
+      rotate_to_heading_once: true
       time_steps: 30
       model_dt: 0.1
       batch_size: 800           # 2000 is the Nav2 default; reduced for the 4-core VM
