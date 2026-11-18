@@ -1,0 +1,111 @@
+# robot_localization EKF 2 for the APLC: the map-frame filter. Fuses the wheel odometry,
+# the IMU turn rate and the (simulated) Quest pose in the map frame into /odometry/map and
+# the map -> odom transform. EKF 1 (ekf.yaml) keeps publishing odom -> base_footprint from
+# the wheels and IMU alone; this filter only corrects where odom sits in the map.
+# Started by aplc_bringup quest_sim.launch.py (quest:=true), which also sets initial_state
+# to the spawn pose and remaps the output to /odometry/map and set_pose to /ekf_map/set_pose.
+# See docs/simulate_quest.md.
+ekf_map:
+  ros__parameters:
+    frequency: 50.0
+    # 3D, not two_d_mode: two_d_mode would pin z (and so the robot in the map) to 0, but the
+    # captured floors sit at their real heights (spawn room 3.20 m). z, roll and pitch are
+    # held by the Quest pose (floor height, level); EKF 1's odom frame stays planar.
+    two_d_mode: false
+    # Publishes map -> odom, computed from this filter's map -> base_footprint and EKF 1's
+    # odom -> base_footprint.
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: map
+
+    # The Quest pose arrives about 56 ms after its timestamp (simulate_quest delay 0.05 s).
+    # With smooth_lagged_data the filter keeps 1 s of state history, rewinds to the
+    # measurement's timestamp, applies it there and replays the later measurements,
+    # instead of dropping it as too old or applying it as if it were current.
+    smooth_lagged_data: true
+    history_length: 1.0
+
+    # Diagnostics on /diagnostics (input timeouts, bad covariances).
+    print_diagnostics: true
+
+    # Inputs, in the order
+    #   [x, y, z,  roll, pitch, yaw,  vx, vy, vz,  vroll, vpitch, vyaw,  ax, ay, az]
+    # Covariances come from the messages, as in EKF 1.
+
+    # Wheel odometry: vx, vy, as in EKF 1 (not vyaw: skid-steer scrub, see ekf.yaml).
+    odom0: /diff_drive_controller/odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, false,
+                   false, false, false]
+    odom0_differential: false
+    odom0_relative: false
+    odom0_queue_size: 10
+
+    # IMU: vyaw (gyro z) only, as in EKF 1. Not vroll/vpitch: the simulated gyro has the
+    # same bias on every axis and would tilt the 3D estimate.
+    imu0: /imu
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_differential: false
+    imu0_relative: false
+    imu0_queue_size: 10
+    imu0_remove_gravitational_acceleration: true
+
+    # Quest pose in the map frame (simulate_quest in sim; noise 0.03 m / 1 deg, 20 Hz).
+    # x, y, yaw correct the drift of the wheel/IMU estimate; z, roll, pitch keep it on the
+    # floor and level. Absolute (not differential): it is a global measurement.
+    pose0: /quest/robot_pose
+    pose0_config: [true,  true,  true,
+                   true,  true,  true,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    pose0_differential: false
+    pose0_relative: false
+    pose0_queue_size: 10
+
+    # Process noise Q: EKF 1's values (see ekf.yaml); z, roll, pitch and their rates now
+    # matter and keep EKF 1's 3D defaults.
+    process_noise_covariance: [  0.05,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # x
+          0.0,   0.05,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # y
+          0.0,    0.0,   0.06,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # z
+          0.0,    0.0,    0.0,   0.03,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # roll
+          0.0,    0.0,    0.0,    0.0,   0.03,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # pitch
+          0.0,    0.0,    0.0,    0.0,    0.0,   0.06,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # yaw
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.05,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # vx
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # vy
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.04,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # vz
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,    0.0,  # vroll
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,  # vpitch
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.1,    0.0,    0.0,    0.0,  # vyaw
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,  # ax
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,  # ay
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.015]  # az
+
+    # Initial covariance P0. The start pose (initial_state, set by the launch file to the
+    # spawn pose) is only approximately known: x, y 0.25 (0.5 m sd), yaw 0.1 (18 deg sd),
+    # so the first Quest poses correct it quickly. z, roll, pitch 0.01. Velocities and
+    # accelerations 1e-6: the robot starts at rest.
+    initial_estimate_covariance: [ 0.25,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # x
+          0.0,   0.25,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # y
+          0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # z
+          0.0,    0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # roll
+          0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # pitch
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.1,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # yaw
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # vx
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # vy
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  # vz
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,    0.0,    0.0,    0.0,    0.0,  # vroll
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,    0.0,    0.0,    0.0,  # vpitch
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,    0.0,    0.0,  # vyaw
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,    0.0,  # ax
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6,    0.0,  # ay
+          0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  1.0e-6]  # az
