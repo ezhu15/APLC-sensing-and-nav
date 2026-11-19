@@ -74,6 +74,11 @@ def generate_launch_description():
                               description='Floor height of the spawn room in the map (m). The robot is '
                                           'dropped from 5 cm above it.'),
 
+        DeclareLaunchArgument('seed', default_value='',
+                              description='Gazebo random seed (IMU noise and the sign of the gyro bias). '
+                                          'Empty = random each launch.'),
+        DeclareLaunchArgument('quest_seed', default_value='-1',
+                              description='Noise seed of the simulated Quest; -1 = random.'),
         DeclareLaunchArgument(
             'imu_gyro_bias', default_value='0.0',
             description='Simulated gyro bias (rad/s). Default 0 (startup calibration assumed); '
@@ -90,6 +95,7 @@ def generate_launch_description():
                 'car': 'false',
                 'camera': 'false',
                 'imu_gyro_bias': LaunchConfiguration('imu_gyro_bias'),
+                'seed': LaunchConfiguration('seed'),
                 'gui': LaunchConfiguration('gui'),
                 'rviz': 'false',
             }.items(),
@@ -111,6 +117,7 @@ def generate_launch_description():
             Node(
                 package='aplc_localization', executable='simulate_quest', name='simulate_quest',
                 output='screen',
+                parameters=[{'seed': ParameterValue(LaunchConfiguration('quest_seed'), value_type=int)}],
             ),
             OpaqueFunction(function=ekf_map),
         ]),
