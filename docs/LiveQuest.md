@@ -57,13 +57,14 @@ Quest. A custom `frame_id` also requires changing RViz's Fixed Frame.
 
 Live launch opens a top-down occupancy window alongside the overview and headset
 POV. When a new Quest scene arrives, the receiver builds grids for its floors
-in the background. The top-down view selects the floor using the aligned
-headset's XY position and estimated height above the floor. A cyan arrow marks
+in the background. The top-down view selects the mapped floor surface near or
+beneath the aligned headset's XY position. A cyan arrow marks
 the projected headset pose and follows it across floor changes. The marker clears
 when tracking is unavailable or the pose falls outside the captured floors.
 
-`headset_height:=1.6` sets the expected headset height in meters. Adjust it for
-a different wearer or mount. `occupancy_resolution:=0.05` controls the grid cell
+`headset_height:=0.0` uses automatic surface selection, including low mounts
+and poses within 10 cm below the mapped surface. A positive value selects the
+floor using that fixed mount height in meters. `occupancy_resolution:=0.05` controls the grid cell
 size in meters, and `occupancy:=false` skips this window and its generation.
 The grids describe the captured geometry. Use the separate occupancy exporter
 for saved Nav2 map files and site-specific doorway and hazard overrides.

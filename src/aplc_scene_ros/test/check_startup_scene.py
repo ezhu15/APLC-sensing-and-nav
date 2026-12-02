@@ -126,11 +126,11 @@ def main(snapshot_path):
                 wait_for(lambda: len(poses) == 1)
                 assert poses[-1].header.frame_id == 'map' and poses[-1].pose.position.x == 1
 
-                # Both levels cover the same XY. Use a pose on each level with the
-                # same XY to verify height-based selection and the projected arrow.
+                # Both levels cover the same XY. Start with a low mount on the
+                # lower level and check that the arrow follows onto the upper level.
                 x, y = 3.18, -3.40
                 align_seq, pose_seq = follow_floor('first', alignment_socket, pose_socket, (0, 1),
-                                                  (x, y, 1.61), (513, 835))
+                                                  (x, y, 0.20), (513, 835))
                 assert grids[-1].header.frame_id == 'map' and set(grids[-1].data) == {-1, 0, 100}
                 pose_seq += 1
                 pose_socket.sendall(pose('first', pose_seq, (x, y, 5.60)))

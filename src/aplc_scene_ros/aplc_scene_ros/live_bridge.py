@@ -28,7 +28,7 @@ class LiveBridge(Node):
         super().__init__('quest_bridge')
         for name,value in [('map_file',''),('bind_address','0.0.0.0'),('pose_port',5005),('alignment_port',5006),
                            ('pose_timeout',0.5),('path_limit',15000),('connection_timeout',5.0),
-                           ('occupancy',False),('occupancy_resolution',0.05),('headset_height',1.6),
+                           ('occupancy',False),('occupancy_resolution',0.05),('headset_height',0.0),
                            ('show_ceilings',False),('show_labels',True)]: self.declare_parameter(name,value)
         map_file = self.get_parameter('map_file').value
         data = load_map(map_file) if map_file else None
