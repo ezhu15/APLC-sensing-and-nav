@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Send the robot to a route graph node and report what happened.
 
-  route_demo --goal trunk          (default) drive from wherever the robot is to the trunk
-  route_demo --goal landing        and back
+  route_demo --goal room_a         (default) drive from wherever the robot is to room_a
+  route_demo --goal room_c         any node of the graph (quest3s: room_a..d, door_ab, ...)
   route_demo --x 4 --y -3 --yaw 0  any pose in the map frame
+  route_demo --graph .../house_route.geojson --goal trunk   with scene:=house_1
+
+Without --yaw the robot ends facing along the last graph edge into the goal.
 
 While driving it prints the route the Route Server computes, as the list of graph nodes
 it passes. The behavior tree computes a new route at the start of every attempt (after
@@ -20,10 +23,12 @@ summary, measured against Gazebo's ground truth:
 Exit code 0 when the goal was reached.
 """
 import argparse
+import heapq
 import json
 import math
 import os
 import sys
+import time
 
 import rclpy
 from rclpy.action import ActionClient
@@ -42,13 +47,40 @@ GOAL_YAW = {'trunk': 0.0, 'landing': math.pi, 'inside': math.pi, 'apron': 0.0}
 def load_graph(path):
     with open(path) as f:
         data = json.load(f)
-    nodes, names = {}, {}
+    nodes, names, edges = {}, {}, []
     for feat in data['features']:
         if feat['geometry']['type'] == 'Point':
             name = feat['properties'].get('metadata', {}).get('name', str(feat['properties']['id']))
             nodes[name] = tuple(feat['geometry']['coordinates'][:2])
             names[feat['properties']['id']] = name
-    return nodes, names
+        else:
+            edges.append((feat['properties']['startid'], feat['properties']['endid']))
+    adjacency = {}
+    for s, e in edges:
+        adjacency.setdefault(names[s], []).append(names[e])
+    return nodes, names, adjacency
+
+
+def arrival_yaw(nodes, adjacency, start, goal):
+    """Heading of the last edge on the shortest graph path from the node nearest `start`
+    to `goal`: the robot ends facing the way it came in, so it doesn't spin at the goal."""
+    first = min(nodes, key=lambda n: math.dist(nodes[n], start))
+    dist, prev, todo = {first: 0.0}, {}, [(0.0, first)]
+    while todo:
+        d, n = heapq.heappop(todo)
+        if n == goal:
+            break
+        for m in adjacency.get(n, []):
+            nd = d + math.dist(nodes[n], nodes[m])
+            if nd < dist.get(m, math.inf):
+                dist[m], prev[m] = nd, n
+                heapq.heappush(todo, (nd, m))
+    before = prev.get(goal)
+    if before is None:          # already there, or unreachable: face the goal from the start
+        (x0, y0), (x1, y1) = start, nodes[goal]
+    else:
+        (x0, y0), (x1, y1) = nodes[before], nodes[goal]
+    return math.atan2(y1 - y0, x1 - x0)
 
 
 def seg_dist(p, a, b):
@@ -82,6 +114,18 @@ class RouteDemo(Node):
         self.loc_err = []
         self.feedback = None
         self.track = []           # (sim time, true x, true y, estimated x, estimated y)
+
+    def start_xy(self, timeout=30.0):
+        """Estimated robot position in the map frame (waits for TF)."""
+        end = time.monotonic() + timeout
+        while rclpy.ok() and time.monotonic() < end:
+            rclpy.spin_once(self, timeout_sec=0.1)
+            try:
+                t = self.tf_buffer.lookup_transform('map', 'base_footprint', Time()).transform.translation
+                return t.x, t.y
+            except TransformException:
+                pass
+        sys.exit('no map -> base_footprint transform (is the demo launched?)')
 
     def on_gt(self, msg):
         self.gt = (msg.pose.pose.position.x, msg.pose.pose.position.y)
@@ -214,25 +258,28 @@ class RouteDemo(Node):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--goal', default='trunk', help='graph node name')
+    ap.add_argument('--goal', default='room_a', help='graph node name')
     ap.add_argument('--x', type=float)
     ap.add_argument('--y', type=float)
     ap.add_argument('--yaw', type=float)
     ap.add_argument('--graph', default=os.path.join(
-        get_package_share_directory('aplc_navigation'), 'graphs', 'house_route.geojson'))
+        get_package_share_directory('aplc_navigation'), 'graphs', 'quest3s_floor1_route.geojson'),
+        help='route graph; use graphs/house_route.geojson with scene:=house_1')
     ap.add_argument('--timeout', type=float, default=240.0, help='seconds (sim time)')
     ap.add_argument('--csv', help='write the true and estimated track (5 Hz) to this CSV file')
     a, ros_args = ap.parse_known_args()
-    nodes, names = load_graph(a.graph)
+    nodes, names, adjacency = load_graph(a.graph)
     if a.x is not None and a.y is not None:
         x, y = a.x, a.y
     elif a.goal in nodes:
         x, y = nodes[a.goal]
     else:
         sys.exit(f'unknown goal {a.goal!r}; nodes: {", ".join(nodes)}')
-    yaw = a.yaw if a.yaw is not None else GOAL_YAW.get(a.goal, 0.0)
     rclpy.init(args=ros_args)
     node = RouteDemo(nodes, names)
+    yaw = a.yaw if a.yaw is not None else GOAL_YAW.get(a.goal)
+    if yaw is None:
+        yaw = arrival_yaw(nodes, adjacency, node.start_xy(), a.goal) if a.goal in nodes else 0.0
     try:
         ok = node.run(x, y, yaw, a.timeout)
     except KeyboardInterrupt:
