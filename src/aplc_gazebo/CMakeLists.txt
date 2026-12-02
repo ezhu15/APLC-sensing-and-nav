@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.8)
 project(aplc_gazebo)
 find_package(ament_cmake REQUIRED)
-install(DIRECTORY worlds launch DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY worlds launch models config rviz DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/wheel_encoders.py DESTINATION lib/${PROJECT_NAME} RENAME wheel_encoders)
+install(PROGRAMS scripts/stamp_cmd_vel.py DESTINATION lib/${PROJECT_NAME} RENAME stamp_cmd_vel)
 ament_package()
