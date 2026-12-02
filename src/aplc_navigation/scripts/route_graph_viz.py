@@ -12,7 +12,10 @@ and publishes /route_graph_viz (MarkerArray, transient local):
                               published on /plan (the Route Server's path); a reroute
                               shows as the highlight jumping to the other lane
 
-Floor heights are specific to the house_1 / house_ramp world.
+Floor heights: a generated scan graph (gen_scene_route_graph.py) records its floor's
+elevation under "aplc": {"z": ...} and is drawn flat at that height; otherwise the
+house_1 / house_ramp heights below are used. The highlighted path topic is `plan`
+(remap it, e.g. to /live_route/path).
 """
 import json
 import math
@@ -44,6 +47,7 @@ def load(path):
     with open(path) as f:
         data = json.load(f)
     nodes, edges = {}, set()
+    flat_z = (data.get('aplc') or {}).get('z')
     for feat in data['features']:
         p = feat['properties']
         if feat['geometry']['type'] == 'Point':
@@ -51,7 +55,7 @@ def load(path):
             nodes[p['id']] = (p.get('metadata', {}).get('name', str(p['id'])), x, y)
         elif 'startid' in p:
             edges.add(tuple(sorted((p['startid'], p['endid']))))
-    return nodes, sorted(edges)
+    return nodes, sorted(edges), flat_z
 
 
 def seg_dist(p, a, b):
@@ -71,7 +75,7 @@ class GraphViz(Node):
         default = os.path.join(get_package_share_directory('aplc_navigation'), 'graphs', 'house_route.geojson')
         path = self.declare_parameter('graph_filepath', default).value
         self.frame = self.declare_parameter('frame', 'map').value
-        self.nodes, self.edges = load(path)
+        self.nodes, self.edges, self.flat_z = load(path)
         self.active = []
         qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.pub = self.create_publisher(MarkerArray, 'route_graph_viz', qos)
@@ -81,7 +85,8 @@ class GraphViz(Node):
 
     def pt(self, nid, dz=LIFT):
         _, x, y = self.nodes[nid]
-        return Point(x=x, y=y, z=floor_z(x, y) + dz)
+        z = self.flat_z if self.flat_z is not None else floor_z(x, y)
+        return Point(x=x, y=y, z=z + dz)
 
     def marker(self, ns, mid, mtype, scale, col):
         m = Marker()

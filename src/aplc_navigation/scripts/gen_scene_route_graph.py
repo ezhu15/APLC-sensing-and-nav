@@ -176,7 +176,7 @@ def build(maps_dir, floor_yaml, scene_path, clearance):
         rooms.append(dict(uuid=uid, mask=mask, area=sum(area(p) for p in polys[uid])))
     rooms.sort(key=lambda r: -r['area'])
     others = lambda r: np.logical_or.reduce([o['mask'] for o in rooms if o is not r] or [np.zeros_like(r['mask'])])
-    nodes, letter = {}, {}
+    nodes, letter, room_uuid = {}, {}, {}
     for i, room in enumerate(rooms):
         letter[room['uuid']] = string.ascii_lowercase[i]
         own = room['mask'] & ~others(room)            # prefer cells no other room claims
@@ -188,6 +188,7 @@ def build(maps_dir, floor_yaml, scene_path, clearance):
             report.append(f'{name}: widest point has {score[rc]:.2f} m clearance < {clearance} m, skipped')
             continue
         nodes[name] = grid.xy(rc)
+        room_uuid[name] = room['uuid']
         report.append(f'{name}: room {room["uuid"][:8]}, {room["area"]:.1f} m^2, node at '
                       f'({nodes[name][0]:.2f}, {nodes[name][1]:.2f}), clearance {score[rc]:.2f} m')
 
@@ -235,14 +236,18 @@ def build(maps_dir, floor_yaml, scene_path, clearance):
     for n in [n for n in nodes if n not in used]:
         report.append(f'{n}: no edges, left out')
         del nodes[n]
-    return nodes, final_edges, report, floor
+    return nodes, final_edges, report, floor, room_uuid, manifest['source_map_id']
 
 
-def geojson(nodes, edges, name):
+def geojson(nodes, edges, name, room_uuid=None, source_map_id=None, floor=None):
+    """Room nodes carry the scan's room UUID (metadata.room_uuid) so a live Quest scene can
+    be checked against the graph; the collection carries the source map ID and floor."""
+    room_uuid = room_uuid or {}
     ids = {n: i for i, n in enumerate(nodes)}
     features = [{
         'type': 'Feature',
-        'properties': {'id': ids[n], 'frame': 'map', 'metadata': {'name': n}},
+        'properties': {'id': ids[n], 'frame': 'map', 'metadata': dict(
+            {'name': n}, **({'room_uuid': room_uuid[n]} if n in room_uuid else {}))},
         'geometry': {'type': 'Point', 'coordinates': [round(x, 3), round(y, 3)]},
     } for n, (x, y) in nodes.items()]
     edge_id = 1000
@@ -256,9 +261,12 @@ def geojson(nodes, edges, name):
                     [round(v, 3) for v in nodes[s]], [round(v, 3) for v in nodes[e]]]]},
             })
             edge_id += 1
-    return {'type': 'FeatureCollection', 'name': name,
+    out = {'type': 'FeatureCollection', 'name': name,
             'crs': {'type': 'name', 'properties': {'name': 'urn:ogc:def:crs:EPSG::3857'}},
             'features': features}
+    if source_map_id:
+        out['aplc'] = {'source_map_id': source_map_id, 'floor_id': floor, 'z': None}
+    return out
 
 
 def main():
@@ -270,13 +278,15 @@ def main():
                     help='required clear radius along edges (m); robot half width is 0.27')
     ap.add_argument('-o', '--output', required=True)
     a = ap.parse_args()
-    nodes, edges, report, floor = build(a.maps, a.floor, a.scene, a.clearance)
+    nodes, edges, report, floor, room_uuid, source_map_id = build(a.maps, a.floor, a.scene, a.clearance)
     out = a.output
     if os.path.dirname(out) == '':
         out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'graphs', out)
     name = Path(out).stem
     with open(out, 'w') as f:
-        json.dump(geojson(nodes, edges, name), f, indent=1)
+        data = geojson(nodes, edges, name, room_uuid, source_map_id, floor['id'])
+        data['aplc']['z'] = round(floor['elevation_m'], 3)
+        json.dump(data, f, indent=1)
         f.write('\n')
     for line in report:
         print(line)

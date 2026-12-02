@@ -14,7 +14,8 @@
     "id": 0,
     "frame": "map",
     "metadata": {
-     "name": "room_a"
+     "name": "room_a",
+     "room_uuid": "40A1E16CC728E58BC1E6D747D201960B"
     }
    },
    "geometry": {
@@ -31,7 +32,8 @@
     "id": 1,
     "frame": "map",
     "metadata": {
-     "name": "room_b"
+     "name": "room_b",
+     "room_uuid": "CC58AB9A47D1A39C8AFE7C9A45FCAAE4"
     }
    },
    "geometry": {
@@ -48,7 +50,8 @@
     "id": 2,
     "frame": "map",
     "metadata": {
-     "name": "room_c"
+     "name": "room_c",
+     "room_uuid": "DDDB8050F875BF336B9E2B1817C381E8"
     }
    },
    "geometry": {
@@ -65,7 +68,8 @@
     "id": 3,
     "frame": "map",
     "metadata": {
-     "name": "room_d"
+     "name": "room_d",
+     "room_uuid": "F9937EF597CF040A050290E79BF5183F"
     }
    },
    "geometry": {
@@ -439,5 +443,10 @@
     ]
    }
   }
- ]
+ ],
+ "aplc": {
+  "source_map_id": "sha256:d7b593144f46e6f0ced0e06a7e9c99d34b2ed7f95784133c5d4433e46aa754ed",
+  "floor_id": "level-1",
+  "z": 0.006
+ }
 }
