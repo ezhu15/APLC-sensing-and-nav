@@ -7,4 +7,7 @@ install(PROGRAMS scripts/fake_quest.py DESTINATION lib/${PROJECT_NAME} RENAME fa
 install(PROGRAMS scripts/obstacles.py DESTINATION lib/${PROJECT_NAME} RENAME obstacles)
 install(PROGRAMS scripts/route_demo.py DESTINATION lib/${PROJECT_NAME} RENAME route_demo)
 install(PROGRAMS scripts/route_graph_viz.py DESTINATION lib/${PROJECT_NAME} RENAME route_graph_viz)
+install(PROGRAMS scripts/live_route.py DESTINATION lib/${PROJECT_NAME} RENAME live_route)
+install(PROGRAMS scripts/quest_walk.py DESTINATION lib/${PROJECT_NAME} RENAME quest_walk)
+install(PROGRAMS scripts/quest_base.py DESTINATION lib/${PROJECT_NAME} RENAME quest_base)
 ament_package()

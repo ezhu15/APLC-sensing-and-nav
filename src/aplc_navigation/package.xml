@@ -16,6 +16,7 @@
   <exec_depend>nav2_msgs</exec_depend>
   <exec_depend>nav2_route</exec_depend>
   <exec_depend>nav2_mppi_controller</exec_depend>
+  <exec_depend>nav2_regulated_pure_pursuit_controller</exec_depend>
   <exec_depend>nav2_rotation_shim_controller</exec_depend>
   <exec_depend>nav2_controller</exec_depend>
   <exec_depend>nav2_planner</exec_depend>
@@ -28,6 +29,7 @@
   <exec_depend>nav2_rviz_plugins</exec_depend>
   <exec_depend>aplc_gazebo</exec_depend>
   <exec_depend>aplc_localization</exec_depend>
+  <exec_depend>aplc_scene_ros</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rviz2</exec_depend>
