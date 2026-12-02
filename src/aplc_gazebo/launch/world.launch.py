@@ -70,7 +70,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             'world', default_value='house_1.sdf',
-            choices=['house_1.sdf', 'house_ramp.sdf', 'quest3s_floor1.sdf'],
+            choices=['house_1.sdf', 'house_ramp.sdf', 'quest3s_floor1.sdf', 'quest3s_20261202_top.sdf'],
             description='Installed APLC world to load.',
         ),
         DeclareLaunchArgument('x', default_value='5.0', description='Robot spawn x position (m).'),

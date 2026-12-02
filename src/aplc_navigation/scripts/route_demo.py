@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Send the robot to a route graph node and report what happened.
 
-  route_demo --goal room_a         (default) drive from wherever the robot is to room_a
-  route_demo --goal room_c         any node of the graph (quest3s: room_a..d, door_ab, ...)
+  route_demo --goal podium         (default) drive from wherever the robot is to the podium
+  route_demo --goal room_a         any node of the graph (room_a, room_b, door_ab, aisle_b..)
   route_demo --x 4 --y -3 --yaw 0  any pose in the map frame
   route_demo --graph .../house_route.geojson --goal trunk   with scene:=house_1
 
@@ -258,13 +258,14 @@ class RouteDemo(Node):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--goal', default='room_a', help='graph node name')
+    ap.add_argument('--goal', default='podium', help='graph node name')
     ap.add_argument('--x', type=float)
     ap.add_argument('--y', type=float)
     ap.add_argument('--yaw', type=float)
     ap.add_argument('--graph', default=os.path.join(
-        get_package_share_directory('aplc_navigation'), 'graphs', 'quest3s_floor1_route.geojson'),
-        help='route graph; use graphs/house_route.geojson with scene:=house_1')
+        get_package_share_directory('aplc_navigation'), 'graphs', 'quest3s_20261202_top_route.geojson'),
+        help='route graph of the launched scene (default: scene:=quest3s_top); e.g. '
+             'graphs/quest3s_floor1_route.geojson with scene:=quest3s')
     ap.add_argument('--timeout', type=float, default=240.0, help='seconds (sim time)')
     ap.add_argument('--csv', help='write the true and estimated track (5 Hz) to this CSV file')
     a, ros_args = ap.parse_known_args()
