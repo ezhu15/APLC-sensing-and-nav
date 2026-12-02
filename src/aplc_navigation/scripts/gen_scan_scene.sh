@@ -8,9 +8,10 @@
 #   src/aplc_navigation/graphs/<name>_route.geojson  Route Server graph
 #
 # Usage (from anywhere):
-#   src/aplc_navigation/scripts/gen_scan_scene.sh [capture] [floor] [name]
-#     capture  maps/<capture>.scene.json, or a raw Quest snapshot maps/<capture>.json /
-#              any path to one (imported with aplc-scene import-quest first)
+#   src/aplc_navigation/scripts/gen_scan_scene.sh [capture] [floor] [name] [graph options]
+#     capture  maps/<capture>.scene.json, a raw Quest snapshot maps/<capture>.json, or a
+#              path to either (a raw snapshot is imported with aplc-scene import-quest
+#              first), e.g. maps/captures/<id>/quest.scene.json as the Quest bridge saves it
 #              default quest3s_20261201T005435
 #     floor    floor map from the manifest, e.g. floor-01 (lowest) or floor-02; default floor-01
 #     name     scene name used for the output files and by the launch files
@@ -22,6 +23,9 @@
 #   colcon build --symlink-install
 #   ros2 launch aplc_navigation live_route.launch.py scene:=newscan_floor1
 #
+# LIVE_CLEARANCE=0.18 also writes graphs/<name>_live_route.geojson for the live route view's
+# smaller demo robot (live_route.launch.py uses it when present).
+#
 # Generated files: never edit them by hand, change the inputs and rerun this.
 # Needs numpy, scipy and shapely (sudo apt install python3-shapely python3-scipy).
 set -euo pipefail
@@ -30,9 +34,13 @@ cd "$REPO"
 CAPTURE=${1:-quest3s_20261201T005435}
 FLOOR=${2:-floor-01}
 NAME=${3:-quest3s_floor1}
+shift $(( $# < 3 ? $# : 3 ))   # anything after the name goes to gen_scene_route_graph.py (e.g. --node podium,22.1,-1.8)
 export PYTHONPATH="$REPO/tools/scene_converter${PYTHONPATH:+:$PYTHONPATH}"
 
-if [[ -f "$CAPTURE" ]]; then SRC="$CAPTURE"; CAPTURE=$(basename "$CAPTURE" .json); CAPTURE=${CAPTURE%.scene}
+if [[ -f "$CAPTURE" ]]; then
+  SRC="$CAPTURE"; CAPTURE=$(basename "$CAPTURE" .json); CAPTURE=${CAPTURE%.scene}
+  # Captures saved by the Quest bridge: maps/captures/<capture id>/quest.scene.json
+  [[ "$CAPTURE" == quest || "$CAPTURE" == quest.snapshot ]] && CAPTURE=$(basename "$(dirname "$SRC")")
 elif [[ -f "maps/$CAPTURE.scene.json" ]]; then SRC="maps/$CAPTURE.scene.json"
 elif [[ -f "maps/$CAPTURE.json" ]]; then SRC="maps/$CAPTURE.json"
 else echo "no maps/$CAPTURE.scene.json or maps/$CAPTURE.json" >&2; exit 1; fi
@@ -63,4 +71,12 @@ rm -f "src/aplc_gazebo/worlds/$NAME.sdf"
 python3 -m aplc_scene occupancy-world "$OUT/$FLOOR.yaml" --output "src/aplc_gazebo/worlds/$NAME.sdf"
 
 python3 src/aplc_navigation/scripts/gen_scene_route_graph.py --maps "$OUT" --floor "$FLOOR.yaml" \
-  --scene "$SCENE" -o "${NAME}_route.geojson"
+  --scene "$SCENE" -o "${NAME}_route.geojson" "$@"
+
+# A second graph for the live route view (live_route.launch.py), which assumes a smaller
+# robot than the APLC: LIVE_CLEARANCE is its half width plus a margin (m). Unset = none.
+if [[ -n "${LIVE_CLEARANCE:-}" ]]; then
+  echo "live route graph, clearance $LIVE_CLEARANCE m:"
+  python3 src/aplc_navigation/scripts/gen_scene_route_graph.py --maps "$OUT" --floor "$FLOOR.yaml" \
+    --scene "$SCENE" -o "${NAME}_live_route.geojson" --clearance "$LIVE_CLEARANCE" "$@"
+fi
