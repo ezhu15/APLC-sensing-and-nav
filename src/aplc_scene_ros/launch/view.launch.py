@@ -25,6 +25,7 @@ def scene_nodes(context, share):
     if live:
         nodes.append(Node(package='aplc_scene_ros', executable='quest_bridge', output='screen', parameters=[{
                  'map_file': ParameterValue(map_file, value_type=str),
+                 'capture_dir': ParameterValue(LaunchConfiguration('capture_dir'), value_type=str),
                  'bind_address':LaunchConfiguration('bind_address'),
                  'pose_port':ParameterValue(LaunchConfiguration('pose_port'),value_type=int),
                  'alignment_port':ParameterValue(LaunchConfiguration('alignment_port'),value_type=int),
@@ -40,6 +41,7 @@ def generate_launch_description():
     share = Path(get_package_share_directory('aplc_scene_ros'))
     return LaunchDescription([
         DeclareLaunchArgument('map', default_value='', description='Portable map path. Live mode receives the map from the Quest when this is empty.'),
+        DeclareLaunchArgument('capture_dir', default_value='maps/captures', description='Directory for received Quest startup map captures.'),
         DeclareLaunchArgument('rviz',default_value='true'),
         DeclareLaunchArgument('live',default_value='false'),
         DeclareLaunchArgument('pov',default_value='true'),

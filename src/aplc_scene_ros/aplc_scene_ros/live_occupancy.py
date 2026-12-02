@@ -1,11 +1,14 @@
 """Generate live floor grids and show the aligned headset on the matching floor."""
 
 from array import array
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from itertools import groupby
 import math
+import time
 
-from geometry_msgs.msg import TransformStamped
+from geometry_msgs.msg import Point as MarkerPoint, TransformStamped
 from nav_msgs.msg import OccupancyGrid
 from rclpy.duration import Duration
 from shapely import Point
@@ -83,7 +86,7 @@ def select_floor(floors, position, headset_height, current):
 
 
 class LiveOccupancy:
-    def __init__(self, node, qos, frame, tf, resolution, headset_height, pose_timeout):
+    def __init__(self, node, qos, frame, tf, resolution, headset_height, pose_timeout, path_limit):
         if not math.isfinite(resolution) or resolution <= 0:
             raise ValueError('Occupancy resolution must be finite and positive')
         if not math.isfinite(headset_height) or headset_height < 0:
@@ -91,6 +94,7 @@ class LiveOccupancy:
         self.logger = node.get_logger()
         self.map_pub = node.create_publisher(OccupancyGrid, 'quest/occupancy/map', qos)
         self.marker_pub = node.create_publisher(MarkerArray, 'quest/occupancy/markers', qos)
+        self.trail_pub = node.create_publisher(MarkerArray, 'quest/occupancy/trail', qos)
         self.frame = frame
         self.tf = tf
         self.resolution = resolution
@@ -103,6 +107,11 @@ class LiveOccupancy:
         self.pose = None
         self.floors = []
         self.selected = None
+        self.trail = deque(maxlen=path_limit)
+        self.trail_segment = 0
+        self.trail_break = True
+        self.trail_dirty = False
+        self.last_trail_publish = -math.inf
         self.status = 'waiting_scene'
 
     def close(self):
@@ -123,8 +132,36 @@ class LiveOccupancy:
         empty.data = [-1]
         self.map_pub.publish(empty)
         self.clear_marker()
+        self.reset_trail()
+
+    def reset_trail(self):
+        self.trail.clear()
+        self.trail_segment = 0
+        self.trail_break = True
+        self.publish_trail()
+
+    def publish_trail(self):
+        self.trail_dirty = False
+        self.last_trail_publish = time.monotonic()
+        clear = Marker(action=Marker.DELETEALL)
+        clear.header.frame_id = self.frame
+        markers = [clear]
+        if self.selected is not None:
+            points = (sample for sample in self.trail if sample[0] == self.selected.id)
+            for segment, samples in groupby(points, key=lambda sample: sample[1]):
+                line = Marker(ns='quest_floor_trail', id=segment, type=Marker.LINE_STRIP, action=Marker.ADD)
+                line.header.frame_id = self.frame
+                line.pose.orientation.w = 1.0
+                line.scale.x = 0.05
+                line.color.r, line.color.g, line.color.b, line.color.a = 0.1, 1.0, 0.3, 1.0
+                line.points = [point for _, _, point in samples]
+                if len(line.points) >= 2:
+                    markers.append(line)
+        self.trail_pub.publish(MarkerArray(markers=markers))
 
     def tick(self, tracking):
+        if self.trail_dirty and time.monotonic() - self.last_trail_publish >= 0.2:
+            self.publish_trail()
         if not tracking and self.pose is not None:
             self.pose = None
             self.clear_marker()
@@ -157,6 +194,7 @@ class LiveOccupancy:
             self.render()
 
     def clear_marker(self):
+        self.trail_break = True
         clear = Marker(action=Marker.DELETEALL)
         clear.header.frame_id = self.frame
         self.marker_pub.publish(MarkerArray(markers=[clear]))
@@ -170,11 +208,19 @@ class LiveOccupancy:
                 self.clear_marker()
             self.status = 'no_matching_floor'
             return
-        if floor is not self.selected:
+        floor_changed = floor is not self.selected
+        if floor_changed:
             floor.grid.header.stamp = floor.grid.info.map_load_time = pose.header.stamp
             self.map_pub.publish(floor.grid)
             self.selected = floor
         self.status = 'live'
+        if floor_changed or self.trail_break:
+            self.trail_segment += 1
+            self.trail_break = False
+        self.trail.append((floor.id, self.trail_segment, MarkerPoint(x=position.x, y=position.y, z=0.04)))
+        self.trail_dirty = True
+        if floor_changed:
+            self.publish_trail()
 
         heading = pose.pose.orientation
         yaw = math.atan2(2 * (heading.w * heading.z + heading.x * heading.y),

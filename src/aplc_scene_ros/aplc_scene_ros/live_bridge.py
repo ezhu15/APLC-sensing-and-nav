@@ -1,9 +1,12 @@
 """Nonblocking TCP -> ROS bridge for Quest poses, maps and alignment."""
 from collections import deque
+from datetime import datetime, timezone
 import json
 import math
+from pathlib import Path as FilePath
 import selectors
 import socket
+from tempfile import TemporaryDirectory
 import time
 
 import rclpy
@@ -15,7 +18,7 @@ from nav_msgs.msg import Path
 from std_msgs.msg import String
 from visualization_msgs.msg import Marker, MarkerArray
 from tf2_ros import TransformBroadcaster
-from aplc_scene.map import convert_snapshot, load_map
+from aplc_scene.map import convert_snapshot, load_map, write_map
 from .live_state import LiveState, compose
 from .publisher import scene_markers
 
@@ -26,11 +29,14 @@ MAX_SCENE_BYTES = 8 * 1024 * 1024
 class LiveBridge(Node):
     def __init__(self):
         super().__init__('quest_bridge')
-        for name,value in [('map_file',''),('bind_address','0.0.0.0'),('pose_port',5005),('alignment_port',5006),
+        for name,value in [('map_file',''),('capture_dir','maps/captures'),('bind_address','0.0.0.0'),
+                           ('pose_port',5005),('alignment_port',5006),
                            ('pose_timeout',0.5),('path_limit',15000),('connection_timeout',5.0),
                            ('occupancy',False),('occupancy_resolution',0.05),('headset_height',0.0),
                            ('show_ceilings',False),('show_labels',True)]: self.declare_parameter(name,value)
         map_file = self.get_parameter('map_file').value
+        self.capture_dir = FilePath(self.get_parameter('capture_dir').value).expanduser().absolute()
+        self.pending_capture = None
         data = load_map(map_file) if map_file else None
         self.frame = data['frame_id'] if data is not None else 'map'
         timeout=self.get_parameter('pose_timeout').value
@@ -70,7 +76,7 @@ class LiveBridge(Node):
                 self.occupancy = LiveOccupancy(
                     self, history_qos, self.frame, self.tf,
                     self.get_parameter('occupancy_resolution').value,
-                    self.get_parameter('headset_height').value, timeout,
+                    self.get_parameter('headset_height').value, timeout, limit,
                 )
                 if data is not None:
                     self.occupancy.replace(data, self.get_clock().now().to_msg())
@@ -88,6 +94,27 @@ class LiveBridge(Node):
         self.selector.unregister(sock);sock.close();self.connections.pop(kind,None)
         self.state.disconnect(kind)
 
+    def save_pending_capture(self):
+        if self.pending_capture is None:
+            return
+        snapshot, scene = self.pending_capture
+        timestamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        try:
+            self.capture_dir.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(prefix=f'.quest-{timestamp}-', dir=self.capture_dir) as directory:
+                staging = FilePath(directory)
+                with (staging / 'quest.snapshot.json').open('x', encoding='utf-8') as output:
+                    json.dump(snapshot, output, indent=2, allow_nan=False)
+                    output.write('\n')
+                write_map(scene, staging / 'quest.scene.json')
+                destination = staging.with_name(staging.name.removeprefix('.'))
+                staging.rename(destination)
+        except (OSError, ValueError) as error:
+            self.get_logger().error(f"Could not save Quest map {scene['map_id']} to {self.capture_dir}: {error}")
+            return
+        self.pending_capture = None
+        self.get_logger().info(f'Saved Quest capture to {destination}')
+
     def accept_scene(self, message):
         session = message['session_id']
         if type(message.get('version')) is not int or message['version'] != 1:
@@ -95,6 +122,7 @@ class LiveBridge(Node):
         if not isinstance(session, str) or not 0 < len(session) <= 128 or message['map_id'] != 'quest:' + session:
             raise ValueError('Invalid startup map/session ID')
         if session == self.state.scene_session:
+            self.save_pending_capture()
             return  # The Quest resends the frozen scene on reconnect.
         snapshot = message['snapshot']
         if not isinstance(snapshot, dict) or snapshot.get('world_to_meters') != 100:
@@ -111,6 +139,8 @@ class LiveBridge(Node):
             self.occupancy.replace(scene, self.get_clock().now().to_msg())
         self.get_logger().info(f"Quest startup map {scene['map_id']}: "
                                f"{len(scene['rooms'])} rooms, {len(scene['anchors'])} anchors")
+        self.pending_capture = snapshot, scene
+        self.save_pending_capture()
 
     def receive_line(self, kind, line, now, peer):
         message = json.loads(line)
@@ -204,6 +234,8 @@ class LiveBridge(Node):
         if history_session is not None and self.path_session != history_session:
             self.path.clear();self.segment_ids.clear();self.last_key=None
             self.segment=0;self.break_pending=True;self.path_session=history_session
+            if self.occupancy is not None and not self.state.expect_scene:
+                self.occupancy.reset_trail()
             self.publish_path(stamp)
         if status!='live':self.break_pending=True
         changed=status!=self.last_status
