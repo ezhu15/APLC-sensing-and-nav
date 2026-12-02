@@ -1,8 +1,10 @@
 # Route Server demo (simulation, simulated Quest)
 
-The default scene is now the ground floor of the Quest 3S scan (`scene:=quest3s`, see
-[Quest 3S scan scene](#quest-3s-scan-scene-default)). The procedural house with the ramp
-and the car is `scene:=house_1`; the sections after the Quest 3S one describe that scene.
+The default scene is now the top floor of the 2 December Quest 3S capture
+(`scene:=quest3s_top`, see [Top floor of the 2 December capture](#top-floor-of-the-2-december-capture-default)).
+The ground floor of the 1 December scan is `scene:=quest3s`; the procedural house with the
+ramp and the car is `scene:=house_1` (the sections after the Quest 3S ones describe it).
+To walk a route by hand with the Quest instead, see [live_route.md](live_route.md).
 
 Package: `src/aplc_navigation`. Answers two questions about predefined-route navigation:
 
@@ -16,7 +18,34 @@ Package: `src/aplc_navigation`. Answers two questions about predefined-route nav
 The Meta Quest is not needed: `fake_quest` publishes what `aplc_scene_ros`'s
 `quest_bridge` would, from Gazebo's ground truth plus a Quest-like error model.
 
-## Quest 3S scan scene (default)
+## Top floor of the 2 December capture (default)
+
+`maps/captures/quest-20261202T231147Z-y02edufi`, floor-03 (z = 0.27 m, this capture's
+origin floor): the couch room (`room_a`, 81 m²) and the room with 16 tables in rows
+(`room_b`, 75 m²), joined by one doorway (`door_ab`, 0.80 m wide). The graph has a node
+per room, the doorway, aisle nodes along the centre lines of the free space between the
+tables that the APLC fits through (0.30 m clearance: narrowest aisle 0.62 m; two gaps of
+0.45 and 0.49 m are too narrow and left out) and `podium` at (22.12, −1.73), in front of
+the screen on the NE wall next to the big table.
+
+```bash
+ros2 launch aplc_navigation route_demo.launch.py          # robot in the couch room
+ros2 run aplc_navigation route_demo --goal podium
+```
+
+Regenerate (world, map, both graphs; `LIVE_CLEARANCE` makes the live view's graph):
+
+```bash
+LIVE_CLEARANCE=0.18 src/aplc_navigation/scripts/gen_scan_scene.sh \
+  maps/captures/quest-20261202T231147Z-y02edufi/quest.scene.json floor-03 quest3s_20261202_top \
+  --node podium,22.12,-1.75
+```
+
+Not driven in Gazebo yet (the live route view was tested instead, see live_route.md). The
+doorway neck is tight for the APLC: walking it with the live view, its controller stopped
+for "collision ahead" there.
+
+## Ground floor of the 1 December scan (`scene:=quest3s`)
 
 The ground floor ("floor-01", z = 0) of Van's Quest 3S capture
 `maps/quest3s_20261201T005435.scene.json`: four rooms of 73 to 93 m² joined by three
@@ -32,10 +61,11 @@ cd ~/APLC-sensing-and-nav
 colcon build --symlink-install && source install/setup.bash
 export DISPLAY=:0 XAUTHORITY=$(ls /run/user/$(id -u)/.mutter-Xwaylandauth.* | head -1)
 
-ros2 launch aplc_navigation route_demo.launch.py          # Gazebo + RViz; robot in room_b
-ros2 run aplc_navigation route_demo --goal room_a         # second terminal: through door_ab
-ros2 run aplc_navigation route_demo --goal room_c         # through door_bc
-ros2 run aplc_navigation route_demo --goal room_d         # through door_ab and the narrow door_ad
+G=$(ros2 pkg prefix aplc_navigation)/share/aplc_navigation/graphs/quest3s_floor1_route.geojson
+ros2 launch aplc_navigation route_demo.launch.py scene:=quest3s   # Gazebo + RViz; robot in room_b
+ros2 run aplc_navigation route_demo --graph $G --goal room_a      # second terminal: through door_ab
+ros2 run aplc_navigation route_demo --graph $G --goal room_c     # through door_bc
+ros2 run aplc_navigation route_demo --graph $G --goal room_d     # through door_ab and the narrow door_ad
 ros2 run aplc_navigation obstacles box --x 3.75 --y -7.0  # box 0.6 m beside the room_b -> door_ab edge
 ```
 
@@ -59,7 +89,7 @@ All four are generated; regenerate them together (needs numpy, scipy and shapely
 `sudo apt install python3-shapely`):
 
 ```bash
-src/aplc_navigation/scripts/gen_quest3s_scene.sh
+src/aplc_navigation/scripts/gen_scan_scene.sh      # defaults: this scan, floor-01, quest3s_floor1
 colcon build --symlink-install
 ```
 
@@ -69,7 +99,7 @@ colcon build --symlink-install
   already opened the passages. Occupied cells become walls, and so do unknown cells next to
   free space, so the robot cannot drive off the scanned area. Wall cells are merged into
   rectangles (8738 cells into 1573 boxes; the diagonal walls make staircases).
-- **Static map**: with `map:=` set (the quest3s default), the launch starts `map_server`
+- **Static map**: with `map:=` set (the scan scenes' default), the launch starts `map_server`
   under its own lifecycle manager and puts a `static_layer` under the global costmap's voxel
   and inflation layers (a copy of `nav2_route_demo.yaml` is written at launch; the global
   costmap takes the map's size, and unknown cells stay unknown). The local costmap is
@@ -120,7 +150,7 @@ What this shows:
 - **One floor at a time.** The scan's second floor (`floor-02`, z = 8.1 m, one room) has a
   map but no world, graph or stairs, and the 8.1 m between the floors is not modelled.
   Nav2 maps and route graphs are 2D; another floor means another map, world and graph
-  (`gen_quest3s_scene.sh` takes the floor name in one place).
+  (`gen_scan_scene.sh <capture> <floor> <name>`).
 - **Walls are 2.5 m boxes on the room outlines**: no ceilings, door leaves, windows or
   furniture except what the scan marked as blocking (tables, couch, storage). Unknown space
   beyond the scan is walled off, so the robot cannot reach anything the scan did not cover.
