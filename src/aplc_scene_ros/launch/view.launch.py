@@ -45,7 +45,7 @@ def generate_launch_description():
         DeclareLaunchArgument('pov',default_value='true'),
         DeclareLaunchArgument('occupancy',default_value='true', description='Generate and display live floor occupancy grids.'),
         DeclareLaunchArgument('occupancy_resolution',default_value='0.05', description='Live grid cell size in meters.'),
-        DeclareLaunchArgument('headset_height',default_value='1.6', description='Expected headset height above the floor in meters.'),
+        DeclareLaunchArgument('headset_height',default_value='0.0', description='Use 0 for automatic floor selection, or set a fixed mount height in meters.'),
         DeclareLaunchArgument('bind_address',default_value='0.0.0.0'),
         DeclareLaunchArgument('pose_port',default_value='5005'),
         DeclareLaunchArgument('alignment_port',default_value='5006'),

@@ -18,6 +18,8 @@ from aplc_scene.occupancy import FREE, OCCUPIED, rasterize
 
 MAX_GRID_CELLS = 8_000_000
 HEIGHT_TOLERANCE_M = 0.90
+FLOOR_SURFACE_TOLERANCE_M = 0.10
+MAX_HEIGHT_ABOVE_FLOOR_M = 2.50
 FLOOR_HYSTERESIS_M = 0.25
 # Map grayscale PGM values to the byte representation of ROS values 0, 100, -1.
 ROS_OCCUPANCY = bytes(0 if i == FREE else 100 if i == OCCUPIED else 255 for i in range(256))
@@ -57,11 +59,16 @@ def build_grids(scene, resolution):
 def select_floor(floors, position, headset_height, current):
     point = Point(position.x, position.y)
     floor_z = position.z - headset_height
+    min_offset, max_offset = -HEIGHT_TOLERANCE_M, HEIGHT_TOLERANCE_M
+    if headset_height == 0:
+        # Allow small pose errors when the headset is at the mapped surface.
+        min_offset, max_offset = -FLOOR_SURFACE_TOLERANCE_M, MAX_HEIGHT_ABOVE_FLOOR_M
     candidates = []
     for floor in floors:
-        distance = min((abs(z - floor_z) for z, surface in floor.surfaces if surface.covers(point)),
+        distance = min((abs(floor_z - z) for z, surface in floor.surfaces
+                        if min_offset <= floor_z - z <= max_offset and surface.covers(point)),
                        default=math.inf)
-        if distance <= HEIGHT_TOLERANCE_M:
+        if math.isfinite(distance):
             candidates.append((distance, floor))
     if not candidates:
         return None
@@ -77,8 +84,10 @@ def select_floor(floors, position, headset_height, current):
 
 class LiveOccupancy:
     def __init__(self, node, qos, frame, tf, resolution, headset_height, pose_timeout):
-        if not all(math.isfinite(value) and value > 0 for value in (resolution, headset_height)):
-            raise ValueError('Occupancy resolution and headset height must be finite and positive')
+        if not math.isfinite(resolution) or resolution <= 0:
+            raise ValueError('Occupancy resolution must be finite and positive')
+        if not math.isfinite(headset_height) or headset_height < 0:
+            raise ValueError('Headset height must be finite and nonnegative')
         self.logger = node.get_logger()
         self.map_pub = node.create_publisher(OccupancyGrid, 'quest/occupancy/map', qos)
         self.marker_pub = node.create_publisher(MarkerArray, 'quest/occupancy/markers', qos)
