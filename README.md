@@ -312,6 +312,7 @@ variable unset preserves the existing default house/robot launch.
 
 The [scene converter](tools/scene_converter/README.md) imports APLC Quest room
 snapshots into a portable meter-valued map and exports Gazebo SDF/OBJ geometry.
+It also generates [one Nav2 occupancy map per floor](tools/scene_converter/README.md#nav2-occupancy-maps).
 It uses Python 3.10+ with no ROS, Unreal, or AI runtime dependency.
 
 ```bash

@@ -242,9 +242,9 @@ def passage_point(free_space, left, right, radius, transition):
     return None
 
 
-def room_connection(left, right, occupied, openings, settings):
+def room_connection(left, right, occupied, openings, settings, passage=None):
     a, b = left.footprint, right.footprint
-    gap = settings.max_gap_m
+    gap, allowed = passage if passage is not None else (settings.max_gap_m, None)
     if abs(left.elevation - right.elevation) > settings.floor_tolerance_m or a.distance(b) > gap:
         return None, Polygon()
     coverage = a.union(b)
@@ -256,7 +256,7 @@ def room_connection(left, right, occupied, openings, settings):
     if gap == 0:
         return None, Polygon()
 
-    portals = [obj for obj in openings if any(
+    portals = [obj for obj in openings if (allowed is None or obj.uuid in allowed) and any(
         own.uuid in obj.room_uuids
         and obj.footprint.distance(own.footprint.boundary) <= OPENING_WALL_TOLERANCE
         and obj.footprint.distance(other.footprint) <= gap
@@ -285,7 +285,7 @@ def room_connection(left, right, occupied, openings, settings):
             'anchor_uuids': anchors}, added
 
 
-def build_floor(floor, anchors, settings):
+def build_floor(floor, anchors, settings, passages, blocked_regions):
     rooms = {room.uuid: room for room in sorted(floor.rooms, key=lambda r: r.uuid)}
     ids = set(rooms)
     objects = []
@@ -294,10 +294,11 @@ def build_floor(floor, anchors, settings):
         if obj:
             objects.append(obj)
     openings = openings_at_floor(objects, rooms)
-    occupied = blockers(objects, openings, rooms)
+    occupied = blockers(objects, openings, rooms).union(blocked_regions)
     edges, bridges = [], []
     for left, right in combinations(rooms.values(), 2):
-        edge, bridge = room_connection(left, right, occupied, openings, settings)
+        passage = passages.get(frozenset((left.uuid, right.uuid)))
+        edge, bridge = room_connection(left, right, occupied, openings, settings, passage)
         if edge:
             edges.append(edge)
             bridges.append(bridge)
@@ -313,17 +314,29 @@ def build_floor(floor, anchors, settings):
                      'room_uuids': obj.room_uuids, 'geometry': mapping(obj.footprint),
                      'z_range_m': [obj.z_min, obj.z_max]} for obj in objects],
         'free_space': mapping(free) if not free.is_empty else None,
+        'occupied_space': mapping(occupied) if not occupied.is_empty else None,
         'inferred_free_space': mapping(inferred) if not inferred.is_empty else None,
         'connections': edges,
     }
 
 
-def build(scene, settings=Settings()):
+def build(scene, settings=Settings(), *, passages=None, blocked_regions=None):
     anchors = {anchor['uuid']: anchor for anchor in scene['anchors']}
     warnings = []
     rooms = list(floor_rooms(scene, anchors, settings.floor_tolerance_m, warnings))
     if not rooms:
         raise ValueError('No rooms have usable floor boundaries')
+    passages = passages or {}
+    blocked_regions = blocked_regions or {}
+    floors = group_floors(rooms, settings.floor_tolerance_m)
+    unknown_floors = blocked_regions.keys() - {floor.id for floor in floors}
+    if unknown_floors:
+        raise ValueError(f'Blocked regions refer to unknown floors: {sorted(unknown_floors)}')
+    layers = [build_floor(floor, anchors, settings, passages,
+                          blocked_regions.get(floor.id, Polygon())) for floor in floors]
+    connected = {frozenset(edge['room_uuids']) for layer in layers for edge in layer['connections']}
+    for pair in sorted(sorted(pair) for pair in passages.keys() - connected):
+        warnings.append(f'Passage override did not produce a traversable connection: {pair}')
     return {
         'format': 'aplc.object_map',
         'schema_version': 1,
@@ -331,8 +344,7 @@ def build(scene, settings=Settings()):
         'frame_id': scene['frame_id'],
         'units': 'meters',
         'settings': asdict(settings),
-        'floors': [build_floor(floor, anchors, settings)
-                   for floor in group_floors(rooms, settings.floor_tolerance_m)],
+        'floors': layers,
         'warnings': warnings,
     }
 

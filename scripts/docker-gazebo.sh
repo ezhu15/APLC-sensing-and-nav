@@ -80,6 +80,12 @@ fi
 
 # Extra arguments replace the default Gazebo command, e.g. 'bash'.
 run_args=(--rm)
+if [[ -n "${APLC_DOCKER_RUN_NAME:-}" ]]; then
+  run_args+=(--name "$APLC_DOCKER_RUN_NAME")
+fi
+if [[ "${APLC_DOCKER_RUN_DETACH:-false}" == true ]]; then
+  run_args+=(--detach)
+fi
 if [[ "${APLC_DOCKER_SERVICE_PORTS:-false}" == true ]]; then
   run_args+=(--service-ports)
 fi

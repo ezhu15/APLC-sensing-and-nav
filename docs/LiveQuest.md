@@ -53,6 +53,21 @@ Quest. A custom `frame_id` also requires changing RViz's Fixed Frame.
 `pose_timeout` defaults to 0.5 seconds and `path_limit` to 15000 poses. Keep
 `use_sim_time` false for hardware testing.
 
+### Live occupancy view
+
+Live launch opens a top-down occupancy window alongside the overview and headset
+POV. When a new Quest scene arrives, the receiver builds grids for its floors
+in the background. The top-down view selects the floor using the aligned
+headset's XY position and estimated height above the floor. A cyan arrow marks
+the projected headset pose and follows it across floor changes. The marker clears
+when tracking is unavailable or the pose falls outside the captured floors.
+
+`headset_height:=1.6` sets the expected headset height in meters. Adjust it for
+a different wearer or mount. `occupancy_resolution:=0.05` controls the grid cell
+size in meters, and `occupancy:=false` skips this window and its generation.
+The grids describe the captured geometry. Use the separate occupancy exporter
+for saved Nav2 map files and site-specific doorway and hazard overrides.
+
 ## Output
 
 | Topic / TF | Meaning |
@@ -63,12 +78,13 @@ Quest. A custom `frame_id` also requires changing RViz's Fixed Frame.
 | `/quest/trail` (`MarkerArray`) | Retained segmented history, up to 15,000 points total |
 | `/quest/markers` (`MarkerArray`) | Cyan headset arrow; non-live status replaces it when unavailable |
 | `/quest/status` (`String`, JSON) | Live/waiting/stale/rejection status, map/session ID, counters |
+| `/quest/occupancy/map` (`OccupancyGrid`) | Retained grid for the active floor |
+| `/quest/occupancy/markers` (`MarkerArray`) | Headset arrow projected onto the active grid |
 | `map -> quest_world` | Current anchor alignment (actual parent is the map frame ID) |
 | `quest_world -> quest_headset` | Incoming headset pose |
 
-No `map -> odom`, `base_link`, robot mount calibration, occupancy map, velocity
-estimate, navigation controller, or covariance is invented. This is headset
-visualization and TF, not autonomous navigation.
+These topics describe the headset pose and scene. Robot navigation still needs
+its own `map -> odom` transform and mount calibration.
 
 ## Validation and stale data
 
@@ -141,7 +157,7 @@ Wi-Fi settings survive an app restart.
 
 ## Overview and headset POV windows
 
-The normal launcher now opens two RViz windows:
+The live launcher opens the overview, headset POV, and occupancy windows.
 
 ```bash
 bash scripts/docker-rviz.sh --live

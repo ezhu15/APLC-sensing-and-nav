@@ -1,0 +1,10 @@
+{
+  "source_map_id": "sha256:d7b593144f46e6f0ced0e06a7e9c99d34b2ed7f95784133c5d4433e46aa754ed",
+  "passages": [
+    {
+      "room_uuids": ["40A1E16CC728E58BC1E6D747D201960B", "F9937EF597CF040A050290E79BF5183F"],
+      "anchor_uuids": ["8A1D7446A62BF4BD2DE7E0BADCC6BA26", "951AA7168769DDEDE7B3B712B16214FA"],
+      "max_gap_m": 0.60
+    }
+  ]
+}

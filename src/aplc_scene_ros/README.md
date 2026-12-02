@@ -61,5 +61,6 @@ retained delivery, room/geometry counts, stable IDs, frames and mesh vertices.
 See [validation results](VALIDATION.md). Pure geometry tests can also run without ROS
 using `PYTHONPATH=tools/scene_converter:src/aplc_scene_ros python3 -m unittest discover -s src/aplc_scene_ros/test`.
 
-The launcher opens overview and headset POV windows. Use `pov:=false` for a
-single window; see [POV instructions](../../docs/LiveQuest.md#overview-and-headset-pov-windows).
+The live launcher opens overview, headset POV, and occupancy windows. Use
+`pov:=false occupancy:=false` for the overview alone.
+See [live view instructions](../../docs/LiveQuest.md#live-occupancy-view).

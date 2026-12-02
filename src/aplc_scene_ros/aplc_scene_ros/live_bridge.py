@@ -28,6 +28,7 @@ class LiveBridge(Node):
         super().__init__('quest_bridge')
         for name,value in [('map_file',''),('bind_address','0.0.0.0'),('pose_port',5005),('alignment_port',5006),
                            ('pose_timeout',0.5),('path_limit',15000),('connection_timeout',5.0),
+                           ('occupancy',False),('occupancy_resolution',0.05),('headset_height',1.6),
                            ('show_ceilings',False),('show_labels',True)]: self.declare_parameter(name,value)
         map_file = self.get_parameter('map_file').value
         data = load_map(map_file) if map_file else None
@@ -48,6 +49,7 @@ class LiveBridge(Node):
         self.marker_pub=self.create_publisher(MarkerArray,'quest/markers',1)
         self.status_pub=self.create_publisher(String,'quest/status',1)
         self.tf=TransformBroadcaster(self)
+        self.occupancy = None
         self.path=deque(maxlen=limit);self.segment_ids=deque(maxlen=limit)
         self.path_session=None;self.segment=0;self.break_pending=True
         self.last_key=None;self.last_status=None;self.last_status_time=0
@@ -63,6 +65,15 @@ class LiveBridge(Node):
                     self.selector.register(server,selectors.EVENT_READ,('listener',kind,None))
                 except Exception:server.close();raise
                 self.get_logger().info(f'Listening for {kind} on {server.getsockname()}')
+            if self.get_parameter('occupancy').value:
+                from .live_occupancy import LiveOccupancy
+                self.occupancy = LiveOccupancy(
+                    self, history_qos, self.frame, self.tf,
+                    self.get_parameter('occupancy_resolution').value,
+                    self.get_parameter('headset_height').value, timeout,
+                )
+                if data is not None:
+                    self.occupancy.replace(data, self.get_clock().now().to_msg())
         except Exception:
             self.close_network();raise
         self.timer=self.create_timer(0.02,self.tick)
@@ -70,6 +81,8 @@ class LiveBridge(Node):
     def close_network(self):
         for key in list(self.selector.get_map().values()):key.fileobj.close()
         self.selector.close()
+        if self.occupancy is not None:
+            self.occupancy.close()
 
     def drop(self,sock,kind):
         self.selector.unregister(sock);sock.close();self.connections.pop(kind,None)
@@ -94,6 +107,8 @@ class LiveBridge(Node):
                                 self.get_parameter('show_labels').value)
         self.state.announce_scene(scene['map_id'], session)
         self.scene_pub.publish(markers)
+        if self.occupancy is not None:
+            self.occupancy.replace(scene, self.get_clock().now().to_msg())
         self.get_logger().info(f"Quest startup map {scene['map_id']}: "
                                f"{len(scene['rooms'])} rooms, {len(scene['anchors'])} anchors")
 
@@ -183,6 +198,8 @@ class LiveBridge(Node):
     def tick(self):
         now=time.monotonic();self.network(now)
         status=self.state.status(now);stamp=self.get_clock().now().to_msg()
+        if self.occupancy is not None:
+            self.occupancy.tick(status == 'live')
         history_session = self.state.scene_session if self.state.expect_scene else self.state.session
         if history_session is not None and self.path_session != history_session:
             self.path.clear();self.segment_ids.clear();self.last_key=None
@@ -198,6 +215,9 @@ class LiveBridge(Node):
                       history_points=len(self.path),history_limit=self.path.maxlen,
                       connected_streams=sorted(self.connections),connection_idle_seconds={kind:now-values[2] for kind,values in self.connections.items()},
                       alignment_age_seconds=self.state.age(self.state.alignment_message[0],self.state.alignment_message[1],now) if self.state.alignment_message else None)
+            if self.occupancy is not None:
+                floor = self.occupancy.selected
+                info['occupancy'] = {'status': self.occupancy.status, 'floor_id': floor.id if floor else None}
             self.status_pub.publish(String(data=json.dumps(info)))
             if changed:self.get_logger().info('Quest status: '+status)
             self.last_status_time=now
@@ -223,6 +243,8 @@ class LiveBridge(Node):
         stamp=capture.to_msg()
         pose=PoseStamped();pose.header.frame_id=self.frame;pose.header.stamp=stamp
         self.fill_pose(pose.pose,mapped);self.pose_pub.publish(pose)
+        if self.occupancy is not None:
+            self.occupancy.update_pose(pose)
         self.tf.sendTransform([self.transform(self.frame,'quest_world',self.state.alignment[0],stamp),
                                self.transform('quest_world','quest_headset',raw,stamp)])
         if self.break_pending:self.segment+=1;self.break_pending=False

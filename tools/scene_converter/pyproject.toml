@@ -9,6 +9,9 @@ description = "Portable Quest scene maps and deterministic Gazebo geometry"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+floorplan = ["shapely>=2.0", "numpy>=1.21"]
+
 [project.scripts]
 aplc-scene = "aplc_scene.__main__:main"
 
