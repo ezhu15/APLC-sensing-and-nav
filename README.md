@@ -334,7 +334,7 @@ bash scripts/docker-dev.sh run --rm dev bash -c 'source /opt/ros/jazzy/setup.bas
 bash scripts/docker-rviz.sh
 ```
 
-Add `--live` to start the Quest pose/alignment bridge and enable both receiver ports.
+Add `--live` to receive the Quest's startup map and live poses on both receiver ports.
 See [live Quest RViz instructions](docs/LiveQuest.md).
 
 ## Quest USB / Wi-Fi transport

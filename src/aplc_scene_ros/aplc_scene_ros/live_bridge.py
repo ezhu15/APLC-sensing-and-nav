@@ -1,4 +1,4 @@
-"""Nonblocking TCP -> ROS bridge for the unchanged Quest streams."""
+"""Nonblocking TCP -> ROS bridge for Quest poses, maps and alignment."""
 from collections import deque
 import json
 import math
@@ -15,25 +15,34 @@ from nav_msgs.msg import Path
 from std_msgs.msg import String
 from visualization_msgs.msg import Marker, MarkerArray
 from tf2_ros import TransformBroadcaster
-from aplc_scene.map import load_map
+from aplc_scene.map import convert_snapshot, load_map
 from .live_state import LiveState, compose
+from .publisher import scene_markers
+
+MAX_UPDATE_BYTES = 16 * 1024
+MAX_SCENE_BYTES = 8 * 1024 * 1024
 
 
 class LiveBridge(Node):
     def __init__(self):
         super().__init__('quest_bridge')
         for name,value in [('map_file',''),('bind_address','0.0.0.0'),('pose_port',5005),('alignment_port',5006),
-                           ('pose_timeout',0.5),('path_limit',15000),('connection_timeout',5.0)]: self.declare_parameter(name,value)
-        data=load_map(self.get_parameter('map_file').value)
-        self.frame=data['frame_id'];timeout=self.get_parameter('pose_timeout').value
+                           ('pose_timeout',0.5),('path_limit',15000),('connection_timeout',5.0),
+                           ('show_ceilings',False),('show_labels',True)]: self.declare_parameter(name,value)
+        map_file = self.get_parameter('map_file').value
+        data = load_map(map_file) if map_file else None
+        self.frame = data['frame_id'] if data is not None else 'map'
+        timeout=self.get_parameter('pose_timeout').value
         limit=self.get_parameter('path_limit').value
         if not math.isfinite(timeout) or timeout<=0 or limit<1 or limit>15000: raise ValueError('Invalid timeout/path limit')
         self.connection_timeout=self.get_parameter('connection_timeout').value
         if not math.isfinite(self.connection_timeout) or self.connection_timeout<=0:raise ValueError('Invalid connection timeout')
-        self.state=LiveState(data['map_id'],self.frame,timeout)
+        self.state=LiveState(data['map_id'] if data is not None else None,self.frame,timeout)
         self.selector=selectors.DefaultSelector();self.connections={}
         self.pose_pub=self.create_publisher(PoseStamped,'quest/pose',10)
         history_qos=QoSProfile(depth=1,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        if self.state.expect_scene:
+            self.scene_pub = self.create_publisher(MarkerArray, 'scene/markers', history_qos)
         self.path_pub=self.create_publisher(Path,'quest/path',history_qos)
         self.trail_pub=self.create_publisher(MarkerArray,'quest/trail',history_qos)
         self.marker_pub=self.create_publisher(MarkerArray,'quest/markers',1)
@@ -42,7 +51,7 @@ class LiveBridge(Node):
         self.path=deque(maxlen=limit);self.segment_ids=deque(maxlen=limit)
         self.path_session=None;self.segment=0;self.break_pending=True
         self.last_key=None;self.last_status=None;self.last_status_time=0
-        self.last_path_time=0;self.generation=0;self.rejected=0;self.received={'pose':0,'alignment':0}
+        self.last_path_time=0;self.generation=0;self.rejected=0;self.received={'pose':0,'alignment':0,'scene':0}
         try:
             for kind in ('pose','alignment'):
                 port=self.get_parameter(kind+'_port').value
@@ -66,6 +75,41 @@ class LiveBridge(Node):
         self.selector.unregister(sock);sock.close();self.connections.pop(kind,None)
         self.state.disconnect(kind)
 
+    def accept_scene(self, message):
+        session = message['session_id']
+        if type(message.get('version')) is not int or message['version'] != 1:
+            raise ValueError('Unsupported scene protocol version')
+        if not isinstance(session, str) or not 0 < len(session) <= 128 or message['map_id'] != 'quest:' + session:
+            raise ValueError('Invalid startup map/session ID')
+        if session == self.state.scene_session:
+            return  # The Quest resends the frozen scene on reconnect.
+        snapshot = message['snapshot']
+        if not isinstance(snapshot, dict) or snapshot.get('world_to_meters') != 100:
+            raise ValueError('Startup scene must use 100 Unreal units per meter')
+        scene = convert_snapshot(snapshot, self.frame)
+        if not scene['rooms'] or not scene['anchors']:
+            raise ValueError('Startup scene is empty')
+        scene['map_id'] = message['map_id']
+        markers = scene_markers(scene, self.get_parameter('show_ceilings').value,
+                                self.get_parameter('show_labels').value)
+        self.state.announce_scene(scene['map_id'], session)
+        self.scene_pub.publish(markers)
+        self.get_logger().info(f"Quest startup map {scene['map_id']}: "
+                               f"{len(scene['rooms'])} rooms, {len(scene['anchors'])} anchors")
+
+    def receive_line(self, kind, line, now, peer):
+        message = json.loads(line)
+        if isinstance(message, dict) and message.get('type') == 'quest_scene':
+            if kind != 'alignment' or not self.state.expect_scene:
+                raise ValueError('Unexpected startup scene')
+            self.accept_scene(message)
+            self.received['scene'] += 1
+        else:
+            if len(line) > MAX_UPDATE_BYTES:
+                raise ValueError('Oversized stream update')
+            self.state.ingest(kind, message, now, peer)
+            self.received[kind] += 1
+
     def network(self,now):
         for kind,(sock,buffer,last_message) in list(self.connections.items()):
             if now-last_message>self.connection_timeout:
@@ -78,7 +122,7 @@ class LiveBridge(Node):
                 except OSError:continue
                 conn.setblocking(False)
                 if kind in self.connections:conn.close();continue
-                self.connections[kind]=[conn,b'',now]
+                self.connections[kind]=[conn,bytearray(),now]
                 self.get_logger().info(f'Accepted {kind} TCP client {address[0]}')
                 self.selector.register(conn,selectors.EVENT_READ,('stream',kind,address[0]))
                 continue
@@ -86,17 +130,26 @@ class LiveBridge(Node):
             except BlockingIOError:continue
             except (ConnectionError,OSError):data=b''
             if not data:self.drop(sock,kind);continue
-            buffer=self.connections[kind][1]+data
-            if len(buffer)>65536:self.rejected+=1;self.drop(sock,kind);continue
-            lines=buffer.split(b'\n');self.connections[kind][1]=lines.pop()
-            for line in lines:
+            connection = self.connections[kind]
+            buffer = connection[1]
+            limit = MAX_SCENE_BYTES if kind == 'alignment' and self.state.expect_scene else MAX_UPDATE_BYTES
+            parts = data.split(b'\n')
+            for index, fragment in enumerate(parts):
+                if len(buffer) + len(fragment) > limit:
+                    self.rejected += 1
+                    self.drop(sock, kind)
+                    break
+                buffer.extend(fragment)
+                if index == len(parts) - 1:
+                    break
                 try:
-                    if len(line)>16384:raise ValueError('Oversize JSON message')
-                    self.state.ingest(kind,json.loads(line),now,peer)
-                    self.received[kind]+=1
-                    self.connections[kind][2]=now
-                except (ValueError,KeyError,TypeError,IndexError,UnicodeError):
+                    self.receive_line(kind, buffer, now, peer)
+                    connection[2] = now
+                except (ValueError, KeyError, TypeError, IndexError, OverflowError, RecursionError) as error:
+                    if len(buffer) > MAX_UPDATE_BYTES or b'"quest_scene"' in buffer:
+                        self.get_logger().warning(f'Rejected startup scene: {error}')
                     self.rejected+=1;self.state.disconnect(kind)
+                buffer.clear()
 
     def fill_pose(self,target,pose):
         p,q=pose
@@ -130,15 +183,17 @@ class LiveBridge(Node):
     def tick(self):
         now=time.monotonic();self.network(now)
         status=self.state.status(now);stamp=self.get_clock().now().to_msg()
-        if self.state.session is not None and self.path_session!=self.state.session:
+        history_session = self.state.scene_session if self.state.expect_scene else self.state.session
+        if history_session is not None and self.path_session != history_session:
             self.path.clear();self.segment_ids.clear();self.last_key=None
-            self.segment=0;self.break_pending=True;self.path_session=self.state.session
+            self.segment=0;self.break_pending=True;self.path_session=history_session
             self.publish_path(stamp)
         if status!='live':self.break_pending=True
         changed=status!=self.last_status
         if changed or now-self.last_status_time>=1:
             info=dict(status=status,map_id=self.state.map_id,session_id=self.state.session,
                       received=self.received,rejected=self.rejected,
+                      scene_session_id=self.state.scene_session,
                       pose_age_seconds=self.state.age(self.state.pose[1],self.state.pose[2],now) if self.state.pose else None,
                       history_points=len(self.path),history_limit=self.path.maxlen,
                       connected_streams=sorted(self.connections),connection_idle_seconds={kind:now-values[2] for kind,values in self.connections.items()},

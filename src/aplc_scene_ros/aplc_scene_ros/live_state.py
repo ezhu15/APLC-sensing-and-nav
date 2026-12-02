@@ -35,14 +35,29 @@ def compose(transform,pose):
 class LiveState:
     def __init__(self,map_id,frame_id,pose_timeout=0.5):
         self.map_id=map_id;self.frame_id=frame_id;self.pose_timeout=pose_timeout
+        self.expect_scene = map_id is None
+        self.scene_session = None
+        self.pose_session = None
         self.pose=None;self.alignment=None;self.session=None;self.offset=None
         self.max_time=None;self.max_received=None;self.last_pose_seq=None;self.last_align_seq=None
-        self.align_problem='waiting_alignment';self.generation=0;self.retired_sessions=set()
+        self.align_problem='waiting_scene' if self.expect_scene else 'waiting_alignment'
+        self.generation=0;self.retired_sessions=set()
         self.pose_peer=None;self.align_peer=None;self.alignment_message=None
+
+    def announce_scene(self, map_id, session):
+        if session in self.retired_sessions:
+            raise ValueError('Retired scene session')
+        if session != self.scene_session:
+            if self.scene_session is not None:
+                self.retired_sessions.add(self.scene_session)
+            self.disconnect('alignment')
+            self.map_id = map_id
+            self.scene_session = session
+            self.align_problem = 'waiting_alignment'
 
     def disconnect(self,kind):
         if kind=='pose':
-            self.pose=None;self.last_pose_seq=None;self.pose_peer=None
+            self.pose=None;self.last_pose_seq=None;self.pose_peer=None;self.pose_session=None
         else:
             self.alignment=None;self.align_peer=None;self.alignment_message=None;self.align_problem='alignment_disconnected'
         self.generation+=1
@@ -58,21 +73,32 @@ class LiveState:
         if seq<0 or not seq.is_integer() or t<0: raise ValueError('Invalid sequence/timestamp')
         if kind=='pose':
             if msg['frame_id']!='quest_world': raise ValueError('Wrong pose frame')
+            pose_session = msg.get('session_id')
+            if self.expect_scene and (not isinstance(pose_session, str) or not pose_session):
+                raise ValueError('Missing pose session')
             pose=(vector([msg['position'][k] for k in 'xyz'],3),quaternion([msg['orientation'][k] for k in 'xyzw']))
             if self.last_pose_seq is not None and seq<=self.last_pose_seq:
                 self.pose=None;self.alignment=None;self.align_problem='pose_sequence_reset_or_replay';self.generation+=1
                 raise ValueError('Pose sequence reset/replay: waiting for a new alignment session')
             self.last_pose_seq=seq
-            self.pose=(pose,t,now,seq);self.pose_peer=peer
+            self.pose=(pose,t,now,seq);self.pose_peer=peer;self.pose_session=pose_session
         else:
             if msg['type']!='anchor_alignment' or not isinstance(msg['session_id'],str) or not msg['session_id']: raise ValueError('Invalid alignment session')
+            if self.expect_scene and msg['session_id'] != self.scene_session:
+                if self.scene_session is None and msg.get('valid') is False:
+                    self.align_problem = 'alignment_' + str(msg['status'])
+                    return
+                raise ValueError('Alignment session has no matching scene')
             if msg['session_id'] in self.retired_sessions: raise ValueError('Retired alignment session')
             new_session=self.session!=msg['session_id']
             if new_session:
                 if self.session is not None:
-                    self.retired_sessions.add(self.session);self.pose=None;self.last_pose_seq=None
+                    self.retired_sessions.add(self.session)
+                    if not self.expect_scene or self.pose_session != msg['session_id']:
+                        self.pose=None;self.last_pose_seq=None
                 self.session=msg['session_id'];self.last_align_seq=None;self.offset=None;self.max_time=None;self.generation+=1
-                if self.pose is not None:self.clock(self.pose[1],self.pose[2])
+                if self.pose is not None and (not self.expect_scene or self.pose_session == self.session):
+                    self.clock(self.pose[1],self.pose[2])
             if self.last_align_seq is not None and seq<=self.last_align_seq: raise ValueError('Alignment replay/out of order')
             ttl=number(msg['ttl_seconds'])
             if not 0<ttl<=2: raise ValueError('Invalid alignment TTL')
@@ -87,11 +113,14 @@ class LiveState:
             ids=msg['inlier_uuids']
             if not isinstance(ids,list) or len(set(ids))<3: raise ValueError('Insufficient inlier anchors')
             self.alignment=(transform,t,now,ttl);self.align_problem=''
-        self.clock(t,now)
+        if not self.expect_scene or kind != 'pose' or self.pose_session == self.session:
+            self.clock(t,now)
 
     def age(self,t,received,now):
         # Lower-bound clock offset learned from both streams. Detects buffering
         # relative to the best observed transit delay, without mixing clock epochs.
+        if self.offset is None:
+            return max(0, now - received)
         return max(0,now-received,now-(t/1e6+self.offset))
 
     def status(self,now):
@@ -101,6 +130,7 @@ class LiveState:
         if self.alignment is None:return self.align_problem
         if self.age(self.alignment[1],self.alignment[2],now)>self.alignment[3]:return 'alignment_stale'
         if self.pose is None:return 'waiting_pose'
+        if self.expect_scene and self.pose_session != self.session:return 'pose_session_mismatch'
         if self.pose_peer!=self.align_peer:return 'peer_mismatch'
         if self.age(self.pose[1],self.pose[2],now)>self.pose_timeout:return 'pose_stale'
         return 'live'

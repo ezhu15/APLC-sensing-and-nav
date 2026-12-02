@@ -1,7 +1,7 @@
 # Quest USB and Wi-Fi streaming
 
 USB remains the default. Both transports use the same outbound TCP protocols:
-pose on 5005 and anchor alignment on 5006. The computer receives connections;
+pose on 5005 and startup map and anchor alignment on 5006. The computer receives connections;
 no listening port, multicast or broadcast is added to the headset.
 
 ## Select transport
@@ -33,7 +33,7 @@ PosePort=5005
 Read once at BeginPlay; restart after editing. `Transport=USB` uses 127.0.0.1
 regardless of Host. Missing settings preserve the existing Blueprint component
 configuration (normally USB). Invalid settings are logged and both TCP senders
-are prevented from connecting. No Blueprint assets or wire formats change.
+are prevented from connecting. Transport settings apply to both streams.
 ADB is needed to configure this version, but can be disconnected for Wi-Fi use.
 There is no automatic failover or simultaneous duplicate stream in this version.
 

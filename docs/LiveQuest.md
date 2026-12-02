@@ -1,9 +1,10 @@
 # Live Quest position in RViz
 
-The `aplc_scene_ros/quest_bridge` node receives the unchanged Quest TCP streams:
-pose (5005) and anchor alignment (5006). It publishes the headset in the same
-map frame used by the portable scene publisher. No Unreal build changes are
-needed for this bridge; use the previously installed alignment/network APK.
+The `aplc_scene_ros/quest_bridge` node receives poses on port 5005 and the
+startup room map and anchor alignment on port 5006. With the startup-capable APK,
+the Quest sends the saved room scene it localizes when the app starts. The
+bridge publishes the geometry and live headset pose in the same `map` frame.
+Open the app in a room saved in Quest Space Setup and grant Spatial Data access.
 
 ## Run with Docker
 
@@ -42,18 +43,21 @@ ros2 launch aplc_scene_ros view.launch.py live:=true
 ros2 launch aplc_scene_ros view.launch.py live:=true rviz:=false
 ```
 
-The launch's `map` argument selects the portable map. The headset must use the
-same map ID/reference map. A custom `frame_id` also requires changing RViz's
-Fixed Frame. `bind_address`, `pose_port`, and `alignment_port` launch arguments
-configure listeners; defaults are 0.0.0.0, 5005 and 5006. For direct node use,
-`map_file` is required; optional `pose_timeout` defaults to 0.5 seconds and
-`path_limit` to 15000 poses (maximum 15000). ROS `use_sim_time` should remain false
-for hardware testing; this bridge uses wall-time networking and a real Quest.
+Live mode waits for the Quest's map by default. Each new Quest app session
+supplies a fresh map and clears the previous pose trail. The Quest resends its
+current map after a reconnect. To use a fixed portable map, launch with
+`map:=/path/to/reference.scene.json` and configure the same reference on the
+Quest. A custom `frame_id` also requires changing RViz's Fixed Frame.
+`bind_address`, `pose_port`, and `alignment_port` default to 0.0.0.0, 5005 and
+5006. For direct node use, set `map_file` only for fixed maps. Optional
+`pose_timeout` defaults to 0.5 seconds and `path_limit` to 15000 poses. Keep
+`use_sim_time` false for hardware testing.
 
 ## Output
 
 | Topic / TF | Meaning |
 | --- | --- |
+| `/scene/markers` (`MarkerArray`) | Room geometry, retained for late RViz subscribers |
 | `/quest/pose` (`PoseStamped`) | Headset position/orientation in the portable map frame |
 | `/quest/path` (`Path`) | Current continuous trail segment, published up to 5 Hz |
 | `/quest/trail` (`MarkerArray`) | Retained segmented history, up to 15,000 points total |
@@ -82,7 +86,8 @@ ROS pose/TF stamps are estimated capture times on the ROS clock. This detects
 buffering relative to the best observed delay, but cannot establish absolute
 one-way latency without clock synchronization.
 
-Both connections must have the same source IP. Session changes clear previous
+Both connections must have the same source IP. In startup-map mode, the scene,
+alignment and pose messages must also have the same app session ID. Session changes clear previous
 pose/trail state. Temporary interruptions preserve historical trail segments. Sequence reset/replay invalidates alignment; a new app session
 is needed after a pose sequence reset. Invalid messages, disconnects, stale
 streams, invalid alignment and map mismatches stop pose/TF publication and hide
@@ -90,9 +95,8 @@ the live arrow. Historical trail segments remain visible. The arrow also has a s
 samples remain in ROS TF's historical cache; they are not fresh localization.
 Consumers must check `/quest/status` and timestamps rather than extrapolate old TF.
 
-Sockets are nonblocking, one active client per port. Input buffers/lines are
-bounded (64 KiB / 16 KiB); malformed data is rejected. The bridge does not forward
-scene geometry or modify the TCP protocol.
+Sockets are nonblocking with one active client per port. A startup map message
+can be up to 8 MiB. Pose and alignment updates are limited to 16 KiB.
 
 ## Tests
 
@@ -101,6 +105,7 @@ After building and sourcing the workspace:
 ```bash
 python3 -m unittest discover -s src/aplc_scene_ros/test -v
 APLC_TEST_MAP=/ws/maps/quest_20261104.scene.json python3 src/aplc_scene_ros/test/check_live_bridge.py
+python3 src/aplc_scene_ros/test/check_startup_scene.py maps/20261201T005435.json
 ```
 
 The integration test uses isolated ports 15005/15006, real TCP, and actual ROS
