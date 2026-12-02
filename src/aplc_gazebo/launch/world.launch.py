@@ -39,7 +39,8 @@ def generate_launch_description():
     world = PathJoinSubstitution([
         FindPackageShare('aplc_gazebo'), 'worlds', LaunchConfiguration('world')
     ])
-    # Both installed SDF files name their world "house_ramp". The create
+    # Every installed SDF file names its world "house_ramp" (quest3s_floor1.sdf too,
+    # via aplc-scene occupancy-world --name). The create
     # utility waits for the description and the world's creation service.
     spawn_robot = Node(
         package='ros_gz_sim',
@@ -69,7 +70,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             'world', default_value='house_1.sdf',
-            choices=['house_1.sdf', 'house_ramp.sdf'],
+            choices=['house_1.sdf', 'house_ramp.sdf', 'quest3s_floor1.sdf'],
             description='Installed APLC world to load.',
         ),
         DeclareLaunchArgument('x', default_value='5.0', description='Robot spawn x position (m).'),
