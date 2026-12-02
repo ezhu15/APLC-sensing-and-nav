@@ -53,6 +53,18 @@ Quest. A custom `frame_id` also requires changing RViz's Fixed Frame.
 `pose_timeout` defaults to 0.5 seconds and `path_limit` to 15000 poses. Keep
 `use_sim_time` false for hardware testing.
 
+### Saved Quest captures
+
+When launched from the repository root, the receiver saves each accepted
+startup map in a timestamped directory under `maps/captures/`. This directory
+persists on the Docker host and is ignored by Git. Set
+`capture_dir:=/path/to/captures` to use another writable directory. In Docker,
+choose a path under `/ws` to keep the exports on the host. Reconnects to the
+same app session reuse its capture while the receiver is running.
+
+Each capture contains `quest.snapshot.json` with the original room and anchor
+data, and `quest.scene.json` for offline RViz or the scene converter.
+
 ### Live occupancy view
 
 Live launch opens a top-down occupancy window alongside the overview and headset
@@ -61,6 +73,10 @@ in the background. The top-down view selects the mapped floor surface near or
 beneath the aligned headset's XY position. A cyan arrow marks
 the projected headset pose and follows it across floor changes. The marker clears
 when tracking is unavailable or the pose falls outside the captured floors.
+The green trail shows previous headset positions on the active floor. A floor
+change or tracking gap starts a new segment. Returning to a floor shows its
+earlier segments. The trail uses the same point limit as the 3D trail and
+clears when a new headset session starts.
 
 `headset_height:=0.0` uses automatic surface selection, including low mounts
 and poses within 10 cm below the mapped surface. A positive value selects the
@@ -81,6 +97,7 @@ for saved Nav2 map files and site-specific doorway and hazard overrides.
 | `/quest/status` (`String`, JSON) | Live/waiting/stale/rejection status, map/session ID, counters |
 | `/quest/occupancy/map` (`OccupancyGrid`) | Retained grid for the active floor |
 | `/quest/occupancy/markers` (`MarkerArray`) | Headset arrow projected onto the active grid |
+| `/quest/occupancy/trail` (`MarkerArray`) | Retained trail projected onto the active grid |
 | `map -> quest_world` | Current anchor alignment (actual parent is the map frame ID) |
 | `quest_world -> quest_headset` | Incoming headset pose |
 
