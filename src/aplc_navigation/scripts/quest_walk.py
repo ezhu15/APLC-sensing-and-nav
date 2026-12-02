@@ -2,8 +2,8 @@
 """Pretend to be the Quest: stream a startup scene, alignment and a walking headset pose
 to aplc_scene_ros quest_bridge over TCP, so live_route can be tried without a headset.
 
-  quest_walk --scene maps/20261201T005435.json                       # default walk
-  quest_walk --scene maps/20261201T005435.json --waypoints "3.1,-4.2 3.2,-9.6 3.2,-13.4"
+  quest_walk                                     # default capture and walk, couch room -> podium
+  quest_walk --scene maps/20261201T005435.json --floor-z 0.006 --waypoints "3.1,-4.2 3.2,-9.6"
 
 The scene is the raw Quest snapshot (the file the portable scene was imported from), sent
 the way the Quest app sends it at startup. The alignment is the identity, so the headset
@@ -12,7 +12,8 @@ positions given here are map coordinates. The headset walks the waypoints at --s
 last one until Ctrl+C. Ports default to the bridge's (5005 pose, 5006 scene/alignment).
 
 --obey: start at the first waypoint facing --yaw and move the way the controller says
-(/live_route/cmd_vel_suggested from live_route.launch.py), like a person following the
+(/live_route/cmd_vel_suggested from live_route.launch.py, or live_route's path guide
+/live_route/cmd_vel_guide while the controller has stopped), like a person following the
 arrow, scaled by --gain. --detour "T,D,H ..." ignores it for D seconds from T (seconds
 after the first command) and walks at --speed in map heading H (degrees) instead, to
 test re-planning:
@@ -26,9 +27,10 @@ import time
 import uuid
 from pathlib import Path
 
-# room_b -> door_ab -> room_a, then a 2 m step sideways off the route and back on, then
-# on towards door_ad: exercises following, re-planning when off route, and the goal.
-DEFAULT_WALK = '3.13,-4.22 3.2,-7.0 5.2,-7.2 3.23,-9.63 3.22,-13.42 -1.0,-14.3'
+# Top floor of the 2 December capture: couch room (room_a) -> doorway -> along an aisle
+# -> podium.
+DEFAULT_SCENE = 'maps/captures/quest-20261202T231147Z-y02edufi/quest.snapshot.json'
+DEFAULT_WALK = '3.62,-1.18 10.1,0.27 11.2,0.02 12.29,-1.05 15.78,-2.93 18.1,-2.2 20.6,-1.85 22.12,-1.73'
 
 
 def frame(message):
@@ -48,11 +50,11 @@ def connect(port, host):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--scene', required=True, help='raw Quest snapshot JSON (e.g. maps/20261201T005435.json)')
+    ap.add_argument('--scene', default=DEFAULT_SCENE, help='raw Quest snapshot JSON, path from the repository root')
     ap.add_argument('--waypoints', default=DEFAULT_WALK, help='"x,y x,y ..." in map coordinates')
     ap.add_argument('--speed', type=float, default=0.6)
     ap.add_argument('--height', type=float, default=1.2, help='headset height above the floor (m)')
-    ap.add_argument('--floor-z', type=float, default=0.006)
+    ap.add_argument('--floor-z', type=float, default=0.27)
     ap.add_argument('--rate', type=float, default=20.0)
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--pose-port', type=int, default=5005)
@@ -72,6 +74,9 @@ def main():
         node = rclpy.create_node('quest_walk')
         node.create_subscription(TwistStamped, 'live_route/cmd_vel_suggested',
                                  lambda m: cmd.__setitem__(0, (m.twist.linear.x, m.twist.angular.z, time.monotonic())), 10)
+        guide = [None]   # live_route's path guide, used while the controller has stopped
+        node.create_subscription(TwistStamped, 'live_route/cmd_vel_guide',
+                                 lambda m: guide.__setitem__(0, (m.twist.linear.x, m.twist.angular.z, time.monotonic())), 10)
         threading.Thread(target=rclpy.spin, args=(node,), daemon=True).start()
     detours = [tuple(map(float, d.split(','))) for d in a.detour.split()]
 
@@ -109,6 +114,9 @@ def main():
             while not a.duration or time.monotonic() - t_start < a.duration:
                 if a.obey:
                     c = cmd[0]
+                    if (c is None or time.monotonic() - c[2] > 0.5 or (abs(c[0]) < 0.01 and abs(c[1]) < 0.01)) \
+                            and guide[0] is not None and time.monotonic() - guide[0][2] < 0.5:
+                        c = guide[0]
                     if c is not None and t_first is None:
                         t_first = time.monotonic()
                     el = time.monotonic() - t_first if t_first else 0.0

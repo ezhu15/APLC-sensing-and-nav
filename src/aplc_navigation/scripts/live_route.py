@@ -43,7 +43,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Point, PointStamped, PoseStamped, TwistStamped
 from nav2_msgs.action import ComputeRoute, FollowPath
-from nav_msgs.msg import Path
+from nav_msgs.msg import OccupancyGrid, Path
 from std_msgs.msg import ColorRGBA, String
 from visualization_msgs.msg import Marker, MarkerArray
 
@@ -51,16 +51,20 @@ from visualization_msgs.msg import Marker, MarkerArray
 def load_graph(path):
     with open(path) as f:
         data = json.load(f)
-    nodes, rooms = {}, {}
+    nodes, rooms, by_id, edges = {}, {}, {}, set()
     for feat in data['features']:
+        p = feat['properties']
         if feat['geometry']['type'] == 'Point':
-            p = feat['properties']
             meta = p.get('metadata', {})
             name = meta.get('name', str(p['id']))
             nodes[name] = (p['id'], *feat['geometry']['coordinates'][:2])
+            by_id[p['id']] = name
             if 'room_uuid' in meta:
                 rooms[name] = meta['room_uuid']
-    return nodes, rooms, data.get('aplc') or {}
+        elif 'startid' in p:
+            edges.add((p['startid'], p['endid']))
+    edges = sorted({tuple(sorted((by_id[a], by_id[b]))) for a, b in edges})
+    return nodes, rooms, edges, data.get('aplc') or {}
 
 
 # nav2_msgs/action/FollowPath error codes, as the person moving the headset should read them.
@@ -69,6 +73,21 @@ CONTROLLER_ERRORS = {
     103: 'path not usable from here', 104: 'would stop: collision ahead or no safe command',
     105: 'no progress', 106: 'no safe command', 107: 'controller too slow',
 }
+
+
+def fit_2d(src, dst):
+    """Rigid 2D fit dst ~ R(yaw) src + t (Kabsch): (yaw, tx, ty, rms)."""
+    n = len(src)
+    sx, sy = sum(p[0] for p in src) / n, sum(p[1] for p in src) / n
+    dx, dy = sum(p[0] for p in dst) / n, sum(p[1] for p in dst) / n
+    a = sum((p[0] - sx) * (q[0] - dx) + (p[1] - sy) * (q[1] - dy) for p, q in zip(src, dst))
+    b = sum((p[0] - sx) * (q[1] - dy) - (p[1] - sy) * (q[0] - dx) for p, q in zip(src, dst))
+    yaw = math.atan2(b, a)
+    c, s = math.cos(yaw), math.sin(yaw)
+    tx, ty = dx - (c * sx - s * sy), dy - (s * sx + c * sy)
+    rms = math.sqrt(sum((c * p[0] - s * p[1] + tx - q[0]) ** 2 + (s * p[0] + c * p[1] + ty - q[1]) ** 2
+                        for p, q in zip(src, dst)) / n)
+    return yaw, tx, ty, rms
 
 
 def wrap(a):
@@ -115,12 +134,14 @@ class LiveRoute(Node):
     def __init__(self):
         super().__init__('live_route')
         default = os.path.join(get_package_share_directory('aplc_navigation'), 'graphs',
-                               'quest3s_floor1_route.geojson')
+                               'quest3s_20261202_top_route.geojson')
         p = lambda name, value: self.declare_parameter(name, value).value
         self.graph_path = p('graph_filepath', default)
         self.goal = p('goal', '') or None
         self.frame = p('frame', 'map')
-        self.off_route_replan = p('off_route_replan', 1.0)
+        self.off_route_replan = p('off_route_replan', 0.7)
+        self.other_edge_time = p('other_edge_time', 1.5)    # s nearer another graph edge before re-planning
+        self.sight_clearance = p('sight_clearance', 0.15)   # m: line-of-sight check on the floor map
         self.off_route_time = p('off_route_time', 1.0)
         self.node_radius = p('node_radius', 0.5)
         self.goal_tolerance = p('goal_tolerance', 0.25)
@@ -135,7 +156,8 @@ class LiveRoute(Node):
         self.rotate_speed = p('rotate_speed', 0.8)
         self.min_radius = p('min_radius', 0.9)
         self.approach_dist = p('approach_dist', 0.6)
-        self.nodes, self.rooms, info = load_graph(self.graph_path)
+        self.nodes, self.rooms, self.edges, info = load_graph(self.graph_path)
+        self.landmarks = info.get('landmarks') or {}
         self.floor_z = p('floor_z', float(info.get('z') or 0.0))
         if self.goal and self.goal not in self.nodes:
             self.get_logger().error(f'unknown goal {self.goal!r}; nodes: {", ".join(self.nodes)}')
@@ -152,6 +174,12 @@ class LiveRoute(Node):
         self.create_subscription(PoseStamped, 'goal_pose', self.on_goal, 10)
         self.create_subscription(TwistStamped, 'live_route/cmd_vel_suggested', self.on_cmd, 10)
         self.create_subscription(PointStamped, 'lookahead_point', self.on_carrot, 10)
+        self.create_subscription(OccupancyGrid, 'map', self.on_map, latched)
+        self.guide_pub = self.create_publisher(TwistStamped, 'live_route/cmd_vel_guide', 10)
+        self.grid = None                  # (free/clearance array, resolution, origin x, origin y)
+        self.other_since = None
+        self.route_edges = set()
+        self.via = None
         self.route_client = ActionClient(self, ComputeRoute, 'compute_route')
         self.follow_client = ActionClient(self, FollowPath, 'follow_path')
 
@@ -193,6 +221,52 @@ class LiveRoute(Node):
         self.get_logger().info(json.dumps(kw))
 
     # ------------------------------------------------------------------ inputs
+    def on_map(self, msg):
+        """Floor map for line-of-sight checks: clearance (m) of each free cell."""
+        import numpy as np
+        from scipy.ndimage import distance_transform_edt
+        w, h, res = msg.info.width, msg.info.height, msg.info.resolution
+        data = np.array(msg.data, dtype=np.int16).reshape(h, w)
+        free = data == 0
+        self.grid = (distance_transform_edt(free) * res, res, msg.info.origin.position.x, msg.info.origin.position.y)
+        self.get_logger().info(f'floor map {w}x{h} at {res} m for line-of-sight checks')
+
+    def clear_at(self, x, y):
+        clear, res, ox, oy = self.grid
+        r, c = int((y - oy) / res), int((x - ox) / res)
+        if 0 <= r < clear.shape[0] and 0 <= c < clear.shape[1]:
+            return clear[r, c]
+        return 0.0
+
+    def in_sight(self, a, b, need=None):
+        """Straight line a -> b through free space (each cell at least `need` from an obstacle)."""
+        if self.grid is None:
+            return True
+        need = self.sight_clearance if need is None else need
+        n = max(2, int(math.dist(a, b) / (self.grid[1] / 2)) + 1)
+        return all(self.clear_at(a[0] + (b[0] - a[0]) * i / (n - 1), a[1] + (b[1] - a[1]) * i / (n - 1)) >= need
+                   for i in range(n))
+
+    def start_node(self):
+        """Nearest graph node in sight of the headset (never one behind a table row or wall)."""
+        p = self.pose[:2]
+        for name in sorted(self.nodes, key=lambda n: math.dist(self.nodes[n][1:], p)):
+            if self.in_sight(p, self.nodes[name][1:]):
+                return name
+        return min(self.nodes, key=lambda n: math.dist(self.nodes[n][1:], p))
+
+    def nearest_edge(self):
+        """The graph edge nearest the headset whose nearest point is in sight: (edge, distance)."""
+        p = self.pose[:2]
+        best = (None, math.inf)
+        for a, b in self.edges:
+            d, t = Polyline([self.nodes[a][1:], self.nodes[b][1:]]).project(p)
+            if d < best[1]:
+                q = Polyline([self.nodes[a][1:], self.nodes[b][1:]]).at(t)
+                if self.in_sight(p, q):
+                    best = ((a, b), d)
+        return best
+
     def on_status(self, msg):
         try:
             self.quest_status = json.loads(msg.data).get('status')
@@ -219,6 +293,8 @@ class LiveRoute(Node):
     def on_scene(self, msg):
         if not self.check_scene or not self.rooms:
             return
+        if self.check_alignment(msg):
+            return
         texts = ' '.join(m.text for m in msg.markers if m.type == Marker.TEXT_VIEW_FACING)
         if not texts:
             if any(m.action == Marker.ADD for m in msg.markers):
@@ -235,6 +311,41 @@ class LiveRoute(Node):
                               'was made from on the Quest, or regenerate the graph from this scan.')
             self.get_logger().error(self.scene_msg)
             self.drop_plan()
+
+    def check_alignment(self, msg):
+        """Fit the live scene's labelled landmarks (window frames, wall art: text ends with the
+        anchor UUID's first 8 characters, placed 0.15 m above the anchor) to the graph's.
+        Returns True when the check decided (aligned or not), False to fall back to rooms."""
+        live = {}
+        for m in msg.markers:
+            if m.type == Marker.TEXT_VIEW_FACING and m.ns == 'landmark_labels' and m.text:
+                live[m.text.split()[-1]] = (m.pose.position.x, m.pose.position.y)
+        shared = sorted(set(live) & set(self.landmarks))
+        if len(shared) < 3:
+            return False
+        src = [tuple(self.landmarks[k][:2]) for k in shared]
+        dst = [live[k] for k in shared]
+        yaw, tx, ty, rms = fit_2d(src, dst)
+        if rms > 0.15:
+            self.scene_ok = False
+            self.scene_msg = (f'live scene landmarks do not fit the graph ({len(shared)} shared, {rms:.2f} m rms): '
+                              'probably a different or re-scanned room; regenerate the graph from this scan')
+        elif math.hypot(tx, ty) < 0.05 and abs(math.degrees(yaw)) < 1.0:
+            self.scene_ok = True
+            self.scene_msg = (f'graph aligned with the live scene ({len(shared)} landmarks, offset '
+                              f'{math.hypot(tx, ty) * 100:.1f} cm, {math.degrees(yaw):.2f} deg)')
+        else:
+            self.scene_ok = False
+            self.scene_msg = (f'live scene is offset from the graph by ({tx:.2f}, {ty:.2f}) m and '
+                              f'{math.degrees(yaw):.1f} deg ({len(shared)} landmarks): the Quest re-localized the '
+                              'scan differently; route and map would be drawn in the wrong place. Not planning.')
+        log = self.get_logger().info if self.scene_ok else self.get_logger().error
+        log(self.scene_msg)
+        self.event('scene_check', ok=self.scene_ok, landmarks=len(shared), offset_m=[round(tx, 3), round(ty, 3)],
+                   yaw_deg=round(math.degrees(yaw), 2), rms_m=round(rms, 3))
+        if not self.scene_ok:
+            self.drop_plan()
+        return True
 
     def on_goal(self, msg):
         x, y = msg.pose.position.x, msg.pose.position.y
@@ -254,15 +365,12 @@ class LiveRoute(Node):
         if not self.route_client.server_is_ready():
             self.state = 'Route Server not ready'
             return
+        # Start at the nearest node in sight of the headset (the Route Server's own choice is
+        # the nearest node, which can be across a table row), by node IDs.
+        start = self.start_node()
         req = ComputeRoute.Goal()
-        req.use_start, req.use_poses = True, True
-        req.start.header.frame_id = req.goal.header.frame_id = self.frame
-        req.start.pose.position.x, req.start.pose.position.y = self.pose[:2]
-        req.start.pose.orientation.z = math.sin(self.pose[2] / 2)
-        req.start.pose.orientation.w = math.cos(self.pose[2] / 2)
-        _, gx, gy = self.nodes[self.goal]
-        req.goal.pose.position.x, req.goal.pose.position.y = gx, gy
-        req.goal.pose.orientation.w = 1.0
+        req.use_start, req.use_poses = True, False
+        req.start_id, req.goal_id = self.nodes[start][0], self.nodes[self.goal][0]
         self.pending = True
         self.plan_start = self.pose[:2]
         self.route_client.send_goal_async(req).add_done_callback(self.on_route_accepted)
@@ -287,7 +395,8 @@ class LiveRoute(Node):
         route = [names.get(n.nodeid, str(n.nodeid)) for n in res.result.route.nodes]
         # The Route Server may start its path at the next node when the start pose is
         # already along the first edge: the plan starts where the headset was.
-        pts = [self.plan_start] + [(q.pose.position.x, q.pose.position.y) for q in res.result.path.poses]
+        pts = [self.plan_start] + [self.nodes[route[0]][1:]] * bool(route) + \
+            [(q.pose.position.x, q.pose.position.y) for q in res.result.path.poses]
         if route and math.dist(pts[-1], self.nodes[route[-1]][1:]) > 0.05:
             pts.append(self.nodes[route[-1]][1:])
         pts = [p for i, p in enumerate(pts) if i == 0 or math.dist(p, pts[i - 1]) > 1e-3]
@@ -300,6 +409,10 @@ class LiveRoute(Node):
             dense += [(a[0] + (b[0] - a[0]) * k / (n + 1), a[1] + (b[1] - a[1]) * k / (n + 1)) for k in range(1, n + 1)]
             dense.append(b)
         pts = dense
+        old = [n for n, _ in self.route]
+        self.via = next((n for n in route if n.startswith('aisle') and n not in old), None) if old else None
+        self.route_edges = {tuple(sorted(e)) for e in zip(route, route[1:])}
+        self.other_since = None
         self.plan = Polyline(pts)
         self.route = [(n, self.plan.project(self.nodes[n][1:])[1]) for n in route]
         self.reached, self.progress, self.off_since, self.arrived_logged = [], 0.0, None, False
@@ -307,7 +420,7 @@ class LiveRoute(Node):
         self.plan_id += 1
         self.retry_at = None
         self.event('replan' if self.replans else 'plan', goal=self.goal, route=route,
-                   length_m=round(self.plan.length, 2), reason=self.replan_reason)
+                   length_m=round(self.plan.length, 2), reason=self.replan_reason, via=self.via)
         msg = Path()
         msg.header.frame_id = self.frame
         msg.header.stamp = self.get_clock().now().to_msg()
@@ -422,11 +535,14 @@ class LiveRoute(Node):
             self.send_follow()
         if self.use_controller and self.ctrl_error and not self.fresh(self.ctrl_time, 0.3):
             # The controller stopped (and will be asked again in a moment): the robot would stand.
-            self.source = 'controller'
-            self.cmd, self.carrot = (0.0, 0.0), self.plan.at(self.progress + self.lookahead)
+            # Keep guiding along the path with the built-in rule, marked as such.
+            self.source = 'built-in pure pursuit (controller stopped)'
+            self.carrot = self.plan.at(self.progress + self.lookahead)
+            self.cmd = self.pure_pursuit(x, y, yaw, remaining)
             dx, dy = self.carrot[0] - x, self.carrot[1] - y
             self.heading_err = wrap(math.atan2(dy, dx) - yaw)
-            self.instruction = f'robot {self.ctrl_error}' if self.ctrl_error.startswith('would') else f'controller: {self.ctrl_error}'
+            stop = f'robot {self.ctrl_error}' if self.ctrl_error.startswith('would') else f'controller: {self.ctrl_error}'
+            self.instruction = f'{stop}; path: {self.describe(*self.cmd)}'
             return
         if self.use_controller and self.fresh(self.ctrl_time):
             if self.ctrl_error:
@@ -452,15 +568,17 @@ class LiveRoute(Node):
             self.cmd = self.pure_pursuit(x, y, yaw, remaining)
         dx, dy = self.carrot[0] - x, self.carrot[1] - y
         self.heading_err = wrap(math.atan2(dy, dx) - yaw)
-        v, w = self.cmd
-        side = 'left' if self.heading_err > 0 else 'right'
+        self.instruction = self.describe(*self.cmd)
+
+    def describe(self, v, w):
+        err = self.heading_err or 0.0
+        side = 'left' if err > 0 else 'right'
         if abs(v) < 0.02 and abs(w) > 0.05:
-            self.instruction = f'turn in place {"left" if w > 0 else "right"} ({abs(math.degrees(self.heading_err)):.0f} deg to go)'
-        elif abs(v) < 0.02:
-            self.instruction = 'stop'
-        else:
-            turn = '' if abs(math.degrees(self.heading_err)) < 8 else f', bear {side} {abs(math.degrees(self.heading_err)):.0f} deg'
-            self.instruction = f'forward {v:.2f} m/s{turn}'
+            return f'turn in place {"left" if w > 0 else "right"} ({abs(math.degrees(err)):.0f} deg to go)'
+        if abs(v) < 0.02:
+            return 'stop'
+        turn = '' if abs(math.degrees(err)) < 8 else f', bear {side} {abs(math.degrees(err)):.0f} deg'
+        return f'forward {v:.2f} m/s{turn}'
 
     def pure_pursuit(self, x, y, yaw, remaining):
         dx, dy = self.carrot[0] - x, self.carrot[1] - y
@@ -501,6 +619,19 @@ class LiveRoute(Node):
                     self.request_plan()
             else:
                 self.off_since = None
+            # Taking another aisle: the nearest graph edge in sight is not on the route (and
+            # nearer than the route) for other_edge_time s.
+            if self.state == 'following' and self.route_edges and not self.pending:
+                edge, d = self.nearest_edge()
+                if edge is not None and tuple(sorted(edge)) not in self.route_edges and d + 0.15 < (self.off or 0.0):
+                    self.other_since = self.other_since or now
+                    if (now - self.other_since).nanoseconds * 1e-9 > self.other_edge_time:
+                        self.replans += 1
+                        self.replan_reason = f'nearer the {edge[0]} - {edge[1]} edge than the route'
+                        self.state = 'another way: re-planning'
+                        self.request_plan()
+                else:
+                    self.other_since = None
         self.publish()
 
     # ------------------------------------------------------------------ outputs
@@ -515,10 +646,20 @@ class LiveRoute(Node):
                       length_m=None if total is None else round(total, 2),
                       percent=None if not total else round(100 * self.progress / total),
                       off_route_m=None if self.off is None else round(self.off, 2), replans=self.replans,
+                      last_replan=self.replan_reason if self.replans else None, via=self.via,
                       cmd_v=round(self.cmd[0], 2), cmd_w=round(self.cmd[1], 2), command_source=self.source,
                       heading_error_deg=None if self.heading_err is None else round(math.degrees(self.heading_err)),
                       instruction=self.instruction, quest=self.quest_status, scene_check=self.scene_msg)
         self.status_pub.publish(String(data=json.dumps(status)))
+        if self.plan is not None and self.pose is not None and self.live() and self.state == 'following':
+            guide = TwistStamped()
+            guide.header.stamp, guide.header.frame_id = self.get_clock().now().to_msg(), 'quest_headset'
+            carrot = self.plan.at(self.progress + self.lookahead)
+            keep = self.carrot
+            self.carrot = carrot
+            guide.twist.linear.x, guide.twist.angular.z = self.pure_pursuit(*self.pose, self.plan.length - self.progress)
+            self.carrot = keep
+            self.guide_pub.publish(guide)
 
         z = self.floor_z
         arr = MarkerArray()
@@ -580,7 +721,7 @@ class LiveRoute(Node):
                 arr.markers.append(arc)
         text = self.marker(9, Marker.TEXT_VIEW_FACING, (0.0, 0.0, 0.32), (1.0, 1.0, 1.0, 1.0))
         if self.state == 'following' and total:
-            lines = [self.instruction,
+            lines = ([f're-planned via {self.via}'] if self.via and self.replans else []) + [self.instruction,
                      f'{self.progress:.1f} of {total:.1f} m ({100 * self.progress / total:.0f}%) to {self.goal}, next {nxt}']
             if self.off and self.off > 0.3:
                 lines.append(f'{self.off:.1f} m off route' + (', re-plan at 1.0 m' if self.off < self.off_route_replan else ''))

@@ -1,12 +1,15 @@
 """Walk the robot's route by hand: plan from the live Quest headset through the route graph
 and show what the robot's controller would command at every moment (nothing drives).
+An add-on to Van's live Quest view, which runs unchanged next to it:
 
-  ros2 launch aplc_navigation live_route.launch.py goal:=room_a
-  ros2 launch aplc_navigation live_route.launch.py scene:=<name> controller:=mppi
+  ros2 launch aplc_scene_ros view.launch.py live:=true             # Van's bridge and windows
+  ros2 launch aplc_navigation live_route.launch.py                 # this; goal: podium
+  ros2 launch aplc_navigation live_route.launch.py quest:=true     # or both in one command
 
-Starts, all in the map frame of the scan the route graph was made from:
-  quest_bridge       aplc_scene_ros view.launch.py live:=true (its RViz windows off): live
-                     headset pose, scene and floor grid from the Quest
+See docs/navigation/live_route.md. Starts, all in the map frame of the scan the route graph
+was made from:
+  quest_bridge       only with quest:=true: aplc_scene_ros view.launch.py live:=true with its
+                     RViz windows off (live headset pose, scene and floor grid)
   map_server         the scene's floor map, maps/<scene>.yaml
   route_server       the robot's Route Server on graphs/<scene>_route.geojson, length only
   quest_base         TF map -> odom -> base_footprint and /odom from the Quest pose
@@ -17,7 +20,6 @@ Starts, all in the map frame of the scan the route graph was made from:
   live_route         global plan, progress, events, guidance markers (/live_route/*)
   rviz2              rviz/live_route.rviz, top-down; "2D Goal Pose" picks the goal node
 
-quest:=false leaves the bridge out (when view.launch.py live:=true already runs);
 controller:=none uses live_route's built-in pure pursuit without Nav2's controller.
 """
 import json
@@ -40,30 +42,37 @@ def setup(context):
     share = get_package_share_directory('aplc_navigation')
     find = lambda name, sub: name if os.path.isabs(name) else os.path.join(share, sub, name)
     scene = arg('scene')
-    graph = find(arg('graph') or f'{scene}_route.geojson', 'graphs')
+    live_graph = find(f'{scene}_live_route.geojson', 'graphs')
+    graph = find(arg('graph') or (os.path.basename(live_graph) if os.path.exists(live_graph)
+                                  else f'{scene}_route.geojson'), 'graphs')
     map_yaml = find(arg('floor_map') or f'{scene}.yaml', 'maps')
     with open(graph) as f:
         floor_z = float((json.load(f).get('aplc') or {}).get('z') or 0.0)
     controller = arg('controller')
     params = os.path.join(share, 'config', 'live_route.yaml')
+    with open(params) as f:
+        cfg = yaml.safe_load(f)
+    # Demo robot size: footprint and inflation of the controller's local costmap.
+    lc = cfg['local_costmap']['local_costmap']['ros__parameters']
+    lc['footprint'] = arg('footprint')
+    lc['inflation_layer']['inflation_radius'] = float(arg('inflation_radius'))
     if controller == 'mppi':
         # Add the robot's MPPI (rotation shim + MPPI) from the route demo as "MPPI".
-        with open(params) as f:
-            cfg = yaml.safe_load(f)
         with open(os.path.join(share, 'config', 'nav2_route_demo.yaml')) as f:
             robot = yaml.safe_load(f)['controller_server']['ros__parameters']
         cs = cfg['controller_server']['ros__parameters']
         cs['controller_plugins'] = ['FollowPath', 'MPPI']
         cs['MPPI'] = robot['FollowPath']
         cs['MPPI'].pop('use_sim_time', None)
-        fd, params = tempfile.mkstemp(prefix='aplc_live_route_', suffix='.yaml')
-        with os.fdopen(fd, 'w') as f:
-            yaml.safe_dump(cfg, f)
+    fd, params = tempfile.mkstemp(prefix='aplc_live_route_', suffix='.yaml')
+    with os.fdopen(fd, 'w') as f:
+        yaml.safe_dump(cfg, f)
     lifecycle = ['map_server', 'route_server'] + (['controller_server'] if controller != 'none' else [])
     quest = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('aplc_scene_ros'), 'launch', 'view.launch.py')),
-        launch_arguments={'live': 'true', 'rviz': 'false', 'map': '', 'pose_port': arg('pose_port'),
+        launch_arguments={'live': 'true', 'rviz': 'false', 'map': '', 'capture_dir': arg('capture_dir'),
+                          'pose_port': arg('pose_port'),
                           'alignment_port': arg('alignment_port')}.items(),
         condition=IfCondition(arg('quest')),
     )
@@ -95,16 +104,25 @@ def setup(context):
 def generate_launch_description():
     d = lambda name, default, desc: DeclareLaunchArgument(name, default_value=default, description=desc)
     return LaunchDescription([
-        d('goal', '', 'Goal graph node (room_a .. room_d, door_ab, ...); empty = click 2D Goal Pose.'),
-        d('scene', 'quest3s_floor1', 'Scene made by gen_scan_scene.sh: maps/<scene>.yaml, graphs/<scene>_route.geojson.'),
-        d('graph', '', 'Route graph instead of the scene\'s (file in graphs/ or absolute path).'),
+        d('goal', 'podium', 'Goal graph node (podium, room_a, room_b, door_ab, ...); empty = click 2D Goal Pose.'),
+        d('scene', 'quest3s_20261202_top', 'Scene made by gen_scan_scene.sh: maps/<scene>.yaml, graphs/<scene>_route.geojson.'),
+        d('graph', '', 'Route graph instead of the scene\'s (default graphs/<scene>_live_route.geojson '
+                       'if present, else graphs/<scene>_route.geojson).'),
+        # The live demo assumes a smaller robot than the APLC (0.42 x 0.54 m) so that every
+        # aisle between the tables is passable; the graph's clearance (LIVE_CLEARANCE in
+        # gen_scan_scene.sh) must match its half width plus a margin.
+        d('footprint', '[[0.175, 0.15], [0.175, -0.15], [-0.175, -0.15], [-0.175, 0.15]]',
+          'Demo robot footprint (m), base_footprint frame: 0.35 x 0.30 m.'),
+        d('inflation_radius', '0.15', 'Local costmap inflation radius (m) for the demo robot.'),
         d('floor_map', '', 'Floor map instead of the scene\'s (file in maps/ or absolute path).'),
         DeclareLaunchArgument('controller', default_value='rpp', choices=['rpp', 'mppi', 'none'],
                               description='Local planner: Regulated Pure Pursuit, the robot\'s MPPI, or none (built-in pure pursuit).'),
         d('controller_prefix', '', 'Debug: command prefix for controller_server, e.g. "gdb -batch -ex run -ex bt --args".'),
         d('headset_to_base_x', '0.0', 'Base center relative to the headset, along its heading (m).'),
-        d('quest', 'true', 'Start the Quest bridge (aplc_scene_ros view.launch.py live:=true).'),
+        d('quest', 'false', 'Also start the Quest bridge (aplc_scene_ros view.launch.py live:=true, its RViz '
+                            'windows off); leave false when view.launch.py live:=true already runs.'),
         d('pose_port', '5005', 'Quest pose port.'),
+        d('capture_dir', 'maps/captures', 'Where the Quest bridge saves received scenes (its default).'),
         d('alignment_port', '5006', 'Quest scene and alignment port.'),
         d('rviz', 'true', 'Open RViz.'),
         OpaqueFunction(function=setup),

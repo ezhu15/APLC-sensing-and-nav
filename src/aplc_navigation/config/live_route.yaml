@@ -76,7 +76,9 @@ controller_server:
       interpolate_curvature_after_goal: false
 
 # Local costmap: the scan's walls only (static map), no camera. Rolling 5 x 5 m around the
-# headset; the controller's collision check uses it.
+# headset; the controller's collision check uses it. live_route.launch.py replaces the
+# footprint and inflation radius with its footprint / inflation_radius arguments (the live
+# demo assumes a 0.35 x 0.30 m robot); the values here are the APLC's.
 local_costmap:
   local_costmap:
     ros__parameters:
@@ -97,6 +99,6 @@ local_costmap:
         map_topic: /map
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 6.0
+        cost_scaling_factor: 10.0
         inflation_radius: 0.45
       always_send_full_costmap: true
