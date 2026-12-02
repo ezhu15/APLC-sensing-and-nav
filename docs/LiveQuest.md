@@ -59,12 +59,25 @@ Quest. A custom `frame_id` also requires changing RViz's Fixed Frame.
 | --- | --- |
 | `/scene/markers` (`MarkerArray`) | Room geometry, retained for late RViz subscribers |
 | `/quest/pose` (`PoseStamped`) | Headset position/orientation in the portable map frame |
+| `/quest/pose_sample` (`String`, JSON) | Fresh headset pose in `quest_world`, with an alignment flag and an optional map pose |
 | `/quest/path` (`Path`) | Current continuous trail segment, published up to 5 Hz |
 | `/quest/trail` (`MarkerArray`) | Retained segmented history, up to 15,000 points total |
-| `/quest/markers` (`MarkerArray`) | Cyan headset arrow; non-live status replaces it when unavailable |
-| `/quest/status` (`String`, JSON) | Live/waiting/stale/rejection status, map/session ID, counters |
+| `/quest/markers` (`MarkerArray`) | Cyan aligned headset arrow or amber estimated arrow |
+| `/quest/status` (`String`, JSON) | Alignment status, display pose mode, map/session ID and counters |
 | `map -> quest_world` | Current anchor alignment (actual parent is the map frame ID) |
 | `quest_world -> quest_headset` | Incoming headset pose |
+| `map -> quest_headset_display` | RViz camera pose, including estimates during anchor loss |
+
+`/quest/pose_sample` carries the fresh local pose and its alignment status in
+one message. Each sample includes the device `session_id`, `sequence`,
+`timestamp_us`, estimated ROS capture `stamp` (`sec`, `nanosec`), and
+`alignment_status`. Both pose objects use `frame_id`, `position_m` and
+`orientation_xyzw`. While anchors are unavailable, `aligned` is false and
+`map_id` and `map_pose` are null. Use changes in `local_pose` for motion
+prediction and apply `map_pose` as a map-frame correction when `aligned` is
+true. Reset local filter state on a new session or a known tracking-origin reset.
+The flag reports the presence of a fresh anchor alignment. The filter supplies
+its own noise model.
 
 No `map -> odom`, `base_link`, robot mount calibration, occupancy map, velocity
 estimate, navigation controller, or covariance is invented. This is headset
@@ -89,11 +102,14 @@ one-way latency without clock synchronization.
 Both connections must have the same source IP. In startup-map mode, the scene,
 alignment and pose messages must also have the same app session ID. Session changes clear previous
 pose/trail state. Temporary interruptions preserve historical trail segments. Sequence reset/replay invalidates alignment; a new app session
-is needed after a pose sequence reset. Invalid messages, disconnects, stale
-streams, invalid alignment and map mismatches stop pose/TF publication and hide
-the live arrow. Historical trail segments remain visible. The arrow also has a short lifetime. Previously sent TF
-samples remain in ROS TF's historical cache; they are not fresh localization.
-Consumers must check `/quest/status` and timestamps rather than extrapolate old TF.
+is needed after a pose sequence reset. Invalid or stale alignment stops
+`/quest/pose` and its localization TF. With fresh poses from the same Quest
+session, RViz can apply the last accepted map transform and show an amber
+estimate. A new map/session or a reported XR session failure clears that
+transform. Recentring can shift the estimated position until anchors are
+available again. The estimate expires once incoming poses are stale.
+`/quest/status` reports the display mode as `aligned`, `estimated`, or
+`unavailable`. Historical trail segments remain visible.
 
 Sockets are nonblocking with one active client per port. A startup map message
 can be up to 8 MiB. Pose and alignment updates are limited to 16 KiB.
@@ -148,7 +164,7 @@ bash scripts/docker-rviz.sh --live
 ```
 
 The original Orbit view remains adjustable. The second window uses the
-`aplc_scene_ros/QuestPOV` camera and follows `quest_headset` translation and full
+`aplc_scene_ros/QuestPOV` camera and follows `quest_headset_display` translation and full
 orientation, including roll, with zero positional offset and a 5 cm near clip. Its default vertical field of
 view is 75 degrees, adjustable under Views > Current View > Vertical FOV
 (30–140 degrees).
@@ -167,10 +183,10 @@ To open only the original overview, pass `pov:=false`:
 bash scripts/docker-rviz.sh --live pov:=false
 ```
 
-The second RViz is a subscriber only: there is still one bridge and one scene
-publisher. If tracking/alignment is unavailable, the POV may remain at the last
-available TF pose. Check the overview's Quest status and `/quest/status`; a
-stationary POV by itself does not prove live tracking.
+The second RViz is a subscriber only. After the first map alignment, the POV
+follows fresh local motion through anchor gaps. If headset poses stop arriving,
+the POV holds the last camera position. Check the overview and `/quest/status`
+for the current display mode.
 
 Validation: plugin compiled and loaded in RViz using NVIDIA OpenGL 4.6 without
 plugin errors. ROS introspection confirmed the POV window and overview both

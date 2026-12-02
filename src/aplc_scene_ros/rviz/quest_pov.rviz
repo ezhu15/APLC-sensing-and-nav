@@ -51,7 +51,7 @@ Visualization Manager:
     Current:
       Class: aplc_scene_ros/QuestPOV
       Name: Quest POV
-      Target Frame: quest_headset
+      Target Frame: quest_headset_display
       Position:
         X: 0
         Y: 0

@@ -40,6 +40,7 @@ class LiveBridge(Node):
         self.state=LiveState(data['map_id'] if data is not None else None,self.frame,timeout)
         self.selector=selectors.DefaultSelector();self.connections={}
         self.pose_pub=self.create_publisher(PoseStamped,'quest/pose',10)
+        self.pose_sample_pub = self.create_publisher(String, 'quest/pose_sample', 10)
         history_qos=QoSProfile(depth=1,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         if self.state.expect_scene:
             self.scene_pub = self.create_publisher(MarkerArray, 'scene/markers', history_qos)
@@ -51,6 +52,9 @@ class LiveBridge(Node):
         self.path=deque(maxlen=limit);self.segment_ids=deque(maxlen=limit)
         self.path_session=None;self.segment=0;self.break_pending=True
         self.last_key=None;self.last_status=None;self.last_status_time=0
+        self.last_sample_key = None
+        self.last_display_key = None
+        self.last_display_mode = None
         self.last_path_time=0;self.generation=0;self.rejected=0;self.received={'pose':0,'alignment':0,'scene':0}
         try:
             for kind in ('pose','alignment'):
@@ -156,12 +160,54 @@ class LiveBridge(Node):
         target.position.x,target.position.y,target.position.z=map(float,p)
         target.orientation.x,target.orientation.y,target.orientation.z,target.orientation.w=map(float,q)
 
+    def publish_pose_sample(self, stamp, raw, mapped, status, sequence, timestamp):
+        def geometry(frame, pose):
+            position, orientation = pose
+            return dict(frame_id=frame, position_m=position, orientation_xyzw=orientation)
+
+        aligned = mapped is not None
+        sample = dict(
+            session_id=self.state.pose_session,
+            sequence=int(sequence),
+            timestamp_us=timestamp,
+            stamp=dict(sec=stamp.sec, nanosec=stamp.nanosec),
+            aligned=aligned,
+            alignment_status=status,
+            local_pose=geometry('quest_world', raw),
+            map_id=self.state.map_id if aligned else None,
+            map_pose=geometry(self.frame, mapped) if aligned else None,
+        )
+        self.pose_sample_pub.publish(String(data=json.dumps(sample, separators=(',', ':'))))
+
     def transform(self,parent,child,pose,stamp):
         t=TransformStamped();t.header.frame_id=parent;t.child_frame_id=child;t.header.stamp=stamp
         p,q=pose
         t.transform.translation.x,t.transform.translation.y,t.transform.translation.z=map(float,p)
         t.transform.rotation.x,t.transform.rotation.y,t.transform.rotation.z,t.transform.rotation.w=map(float,q)
         return t
+
+    def display_headset(self, pose, stamp, aligned):
+        self.tf.sendTransform(self.transform(self.frame, 'quest_headset_display', pose, stamp))
+        message = PoseStamped()
+        message.header.frame_id, message.header.stamp = self.frame, stamp
+        self.fill_pose(message.pose, pose)
+        arrow = Marker(header=message.header, ns='quest_headset', type=Marker.ARROW,
+                       action=Marker.ADD, pose=message.pose)
+        arrow.scale.x, arrow.scale.y, arrow.scale.z = 0.4, 0.1, 0.1
+        arrow.color.r, arrow.color.g, arrow.color.b = (0.1, 0.8, 1.0) if aligned else (1.0, 0.65, 0.1)
+        arrow.color.a = 1.0
+        arrow.lifetime = Duration(seconds=self.state.pose_timeout).to_msg()
+        markers = [Marker(action=Marker.DELETEALL), arrow]
+        if not aligned:
+            label = Marker(header=message.header, ns=arrow.ns, id=1, type=Marker.TEXT_VIEW_FACING,
+                           action=Marker.ADD, text='Estimated', lifetime=arrow.lifetime, color=arrow.color)
+            label.pose.position = Point(x=message.pose.position.x, y=message.pose.position.y,
+                                        z=message.pose.position.z + 0.3)
+            label.pose.orientation.w = 1.0
+            label.scale.z = 0.2
+            markers.append(label)
+        self.marker_pub.publish(MarkerArray(markers=markers))
+        return message
 
     def publish_path(self,stamp):
         path=Path();path.header.frame_id=self.frame;path.header.stamp=stamp
@@ -183,6 +229,14 @@ class LiveBridge(Node):
     def tick(self):
         now=time.monotonic();self.network(now)
         status=self.state.status(now);stamp=self.get_clock().now().to_msg()
+        pose_age = self.state.pose_age(now)
+        fresh_pose = pose_age is not None and pose_age <= self.state.pose_timeout
+        display_transform = self.state.display_transform(status)
+        display_mode = 'unavailable'
+        if fresh_pose and display_transform is not None:
+            display_mode = 'aligned' if status == 'live' else 'estimated'
+        display_changed = display_mode != self.last_display_mode
+        self.last_display_mode = display_mode
         history_session = self.state.scene_session if self.state.expect_scene else self.state.session
         if history_session is not None and self.path_session != history_session:
             self.path.clear();self.segment_ids.clear();self.last_key=None
@@ -190,18 +244,18 @@ class LiveBridge(Node):
             self.publish_path(stamp)
         if status!='live':self.break_pending=True
         changed=status!=self.last_status
-        if changed or now-self.last_status_time>=1:
+        if changed or display_changed or now-self.last_status_time>=1:
             info=dict(status=status,map_id=self.state.map_id,session_id=self.state.session,
                       received=self.received,rejected=self.rejected,
                       scene_session_id=self.state.scene_session,
-                      pose_age_seconds=self.state.age(self.state.pose[1],self.state.pose[2],now) if self.state.pose else None,
+                      aligned=status=='live',pose_age_seconds=pose_age,display_pose=display_mode,
                       history_points=len(self.path),history_limit=self.path.maxlen,
                       connected_streams=sorted(self.connections),connection_idle_seconds={kind:now-values[2] for kind,values in self.connections.items()},
                       alignment_age_seconds=self.state.age(self.state.alignment_message[0],self.state.alignment_message[1],now) if self.state.alignment_message else None)
             self.status_pub.publish(String(data=json.dumps(info)))
             if changed:self.get_logger().info('Quest status: '+status)
             self.last_status_time=now
-            if status!='live':
+            if display_mode == 'unavailable':
                 clear=Marker();clear.action=Marker.DELETEALL
                 label=Marker();label.header.frame_id=self.frame;label.ns='quest_status';label.id=0
                 label.type=Marker.TEXT_VIEW_FACING;label.action=Marker.ADD;label.pose.orientation.w=1.0
@@ -209,18 +263,29 @@ class LiveBridge(Node):
                 label.text='Quest: '+status
                 self.marker_pub.publish(MarkerArray(markers=[clear,label]))
         self.last_status=status
-        if status!='live':return
-        raw,t,received,seq=self.state.pose
+        if not fresh_pose:
+            return
+        raw,t,_,seq=self.state.pose
+        display = compose(display_transform, raw) if display_transform is not None else None
+        mapped = display if status == 'live' else None
+        # Estimated capture stamp: subtract monotonic age from ROS receipt time.
+        capture_stamp = (self.get_clock().now() - Duration(seconds=pose_age)).to_msg()
+        sample_key = (self.state.pose_session, seq, t)
+        if sample_key != self.last_sample_key:
+            self.publish_pose_sample(capture_stamp, raw, mapped, status, seq, t)
+            self.last_sample_key = sample_key
+        view_key = (sample_key, display_mode)
+        if display is not None and (display_changed or view_key != self.last_display_key):
+            self.display_headset(display, capture_stamp, mapped is not None)
+            self.last_display_key = view_key
+        if mapped is None:
+            return
         key=(self.state.session,seq)
         if key==self.last_key:
             if now-self.last_path_time>=0.2:self.publish_path(stamp);self.last_path_time=now
             return
         self.last_key=key
-        mapped=compose(self.state.alignment[0],raw)
-        # Estimated capture stamp: subtract monotonic age from ROS receipt time.
-        age=self.state.age(t,received,now)
-        capture=self.get_clock().now()-Duration(seconds=age)
-        stamp=capture.to_msg()
+        stamp = capture_stamp
         pose=PoseStamped();pose.header.frame_id=self.frame;pose.header.stamp=stamp
         self.fill_pose(pose.pose,mapped);self.pose_pub.publish(pose)
         self.tf.sendTransform([self.transform(self.frame,'quest_world',self.state.alignment[0],stamp),
@@ -228,12 +293,6 @@ class LiveBridge(Node):
         if self.break_pending:self.segment+=1;self.break_pending=False
         self.path.append(pose);self.segment_ids.append(self.segment)
         if now-self.last_path_time>=0.2:self.publish_path(stamp);self.last_path_time=now
-        clear=Marker();clear.action=Marker.DELETEALL
-        m=Marker();m.header=pose.header;m.ns='quest_headset';m.id=0;m.type=Marker.ARROW;m.action=Marker.ADD
-        m.pose=pose.pose;m.scale.x=0.4;m.scale.y=0.10;m.scale.z=0.10
-        m.color.r=0.1;m.color.g=0.8;m.color.b=1.0;m.color.a=1.0
-        m.lifetime=Duration(seconds=self.state.pose_timeout).to_msg()
-        self.marker_pub.publish(MarkerArray(markers=[clear,m]))
 
 
 def main(args=None):
