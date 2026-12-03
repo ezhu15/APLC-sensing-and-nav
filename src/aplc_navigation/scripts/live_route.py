@@ -339,8 +339,10 @@ class LiveRoute(Node):
             self.scene_msg = (f'live scene is offset from the graph by ({tx:.2f}, {ty:.2f}) m and '
                               f'{math.degrees(yaw):.1f} deg ({len(shared)} landmarks): the Quest re-localized the '
                               'scan differently; route and map would be drawn in the wrong place. Not planning.')
-        log = self.get_logger().info if self.scene_ok else self.get_logger().error
-        log(self.scene_msg)
+        if self.scene_ok:
+            self.get_logger().info(self.scene_msg)
+        else:
+            self.get_logger().error(self.scene_msg)
         self.event('scene_check', ok=self.scene_ok, landmarks=len(shared), offset_m=[round(tx, 3), round(ty, 3)],
                    yaw_deg=round(math.degrees(yaw), 2), rms_m=round(rms, 3))
         if not self.scene_ok:
