@@ -33,6 +33,7 @@ class FloorGrid:
     id: str
     surfaces: list
     grid: OccupancyGrid
+    elevation_m: float
 
 
 def build_grids(scene, resolution):
@@ -55,7 +56,7 @@ def build_grids(scene, resolution):
         surfaces = [(room['elevation_m'], shape(room['geometry'])) for room in layer['rooms']]
         if layer['inferred_free_space']:
             surfaces.append((layer['elevation_m'], shape(layer['inferred_free_space'])))
-        floors.append(FloorGrid(layer['id'], surfaces, grid))
+        floors.append(FloorGrid(layer['id'], surfaces, grid, layer['elevation_m']))
     return floors, result['warnings']
 
 

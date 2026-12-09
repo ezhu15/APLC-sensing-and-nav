@@ -10,6 +10,7 @@ __pycache__/
 .env
 .env.tmp.*
 *.apk
+maps/captures
 
 # EKF evaluation rosbags (ros2 run aplc_localization ekf_eval)
 eval_bags/

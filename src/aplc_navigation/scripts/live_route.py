@@ -23,14 +23,14 @@ is not running) a built-in pure-pursuit rule with the same limits stands in.
 Inputs
   /quest/pose        PoseStamped, map frame (aplc_scene_ros quest_bridge)
   /quest/status      String (JSON); nothing is planned or shown unless "status" is "live"
-  /scene/markers     live Quest scene; its room labels are checked against the graph's
-                     rooms, and if none match (another scan, another frame) nothing is planned
+  /scene/registration  live scene identity and landmarks for registering the saved graph
+  /quest/occupancy/map  downloaded floor grid for line-of-sight checks (by default)
   /goal_pose         RViz "2D Goal Pose": the goal snaps to the nearest graph node
   /live_route/cmd_vel_suggested  TwistStamped from controller_server
   /lookahead_point   PointStamped, the controller's carrot (Regulated Pure Pursuit)
 Outputs
   /live_route/path, /live_route/status (JSON), /live_route/events (JSON lines),
-  /live_route/markers
+  /live_route/markers, /live_route/pose (level headset pose in the graph frame)
 """
 import json
 import math
@@ -41,10 +41,11 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import Point, PointStamped, PoseStamped, TwistStamped
+from geometry_msgs.msg import Point, PointStamped, PoseStamped, TransformStamped, TwistStamped
 from nav2_msgs.action import ComputeRoute, FollowPath
 from nav_msgs.msg import OccupancyGrid, Path
 from std_msgs.msg import ColorRGBA, String
+from tf2_ros import StaticTransformBroadcaster
 from visualization_msgs.msg import Marker, MarkerArray
 
 
@@ -138,7 +139,8 @@ class LiveRoute(Node):
         p = lambda name, value: self.declare_parameter(name, value).value
         self.graph_path = p('graph_filepath', default)
         self.goal = p('goal', '') or None
-        self.frame = p('frame', 'map')
+        self.frame = p('frame', 'route_map')
+        self.use_live_grid = p('use_live_grid', True)
         self.off_route_replan = p('off_route_replan', 0.7)
         self.other_edge_time = p('other_edge_time', 1.5)    # s nearer another graph edge before re-planning
         self.sight_clearance = p('sight_clearance', 0.15)   # m: line-of-sight check on the floor map
@@ -158,6 +160,8 @@ class LiveRoute(Node):
         self.approach_dist = p('approach_dist', 0.6)
         self.nodes, self.rooms, self.edges, info = load_graph(self.graph_path)
         self.landmarks = info.get('landmarks') or {}
+        self.source_map_id = info.get('source_map_id')
+        self.has_floor_z = info.get('z') is not None
         self.floor_z = p('floor_z', float(info.get('z') or 0.0))
         if self.goal and self.goal not in self.nodes:
             self.get_logger().error(f'unknown goal {self.goal!r}; nodes: {", ".join(self.nodes)}')
@@ -168,15 +172,24 @@ class LiveRoute(Node):
         self.status_pub = self.create_publisher(String, 'live_route/status', 10)
         self.event_pub = self.create_publisher(String, 'live_route/events', 50)
         self.marker_pub = self.create_publisher(MarkerArray, 'live_route/markers', 10)
+        self.pose_pub = self.create_publisher(PoseStamped, 'live_route/pose', 10)
+        self.scene_tf = StaticTransformBroadcaster(self)
         self.create_subscription(PoseStamped, 'quest/pose', self.on_pose, 10)
         self.create_subscription(String, 'quest/status', self.on_status, 10)
-        self.create_subscription(MarkerArray, 'scene/markers', self.on_scene, latched)
+        self.create_subscription(String, 'scene/registration', self.on_scene, latched)
         self.create_subscription(PoseStamped, 'goal_pose', self.on_goal, 10)
         self.create_subscription(TwistStamped, 'live_route/cmd_vel_suggested', self.on_cmd, 10)
         self.create_subscription(PointStamped, 'lookahead_point', self.on_carrot, 10)
-        self.create_subscription(OccupancyGrid, 'map', self.on_map, latched)
+        map_topic = 'quest/occupancy/map' if self.use_live_grid else 'map'
+        self.create_subscription(OccupancyGrid, map_topic, self.on_map, latched)
         self.guide_pub = self.create_publisher(TwistStamped, 'live_route/cmd_vel_guide', 10)
         self.grid = None                  # (free/clearance array, resolution, origin x, origin y)
+        self.grid_stamp = None
+        self.grid_frame = None
+        self.live_floor = {}
+        self.map_id = None
+        self.scene = None
+        self.registration = None          # yaw and translation from route_map to the live frame
         self.other_since = None
         self.route_edges = set()
         self.via = None
@@ -226,6 +239,11 @@ class LiveRoute(Node):
         import numpy as np
         from scipy.ndimage import distance_transform_edt
         w, h, res = msg.info.width, msg.info.height, msg.info.resolution
+        self.grid_stamp = msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec
+        self.grid_frame = msg.header.frame_id
+        if w * h <= 1:
+            self.grid = None
+            return
         data = np.array(msg.data, dtype=np.int16).reshape(h, w)
         free = data == 0
         self.grid = (distance_transform_edt(free) * res, res, msg.info.origin.position.x, msg.info.origin.position.y)
@@ -233,7 +251,11 @@ class LiveRoute(Node):
 
     def clear_at(self, x, y):
         clear, res, ox, oy = self.grid
-        r, c = int((y - oy) / res), int((x - ox) / res)
+        if self.use_live_grid:
+            yaw, tx, ty, _ = self.registration
+            c, s = math.cos(yaw), math.sin(yaw)
+            x, y = c * x - s * y + tx, s * x + c * y + ty
+        r, c = math.floor((y - oy) / res), math.floor((x - ox) / res)
         if 0 <= r < clear.shape[0] and 0 <= c < clear.shape[1]:
             return clear[r, c]
         return 0.0
@@ -269,18 +291,38 @@ class LiveRoute(Node):
 
     def on_status(self, msg):
         try:
-            self.quest_status = json.loads(msg.data).get('status')
+            status = json.loads(msg.data)
+            self.quest_status = status.get('status')
         except (ValueError, AttributeError):
             self.quest_status = None
+            return
+        self.live_floor = status.get('occupancy') or {}
+        if self.map_id != status.get('map_id'):
+            self.map_id = status.get('map_id')
+            self.register_scene()
+
+    def in_route_frame(self, x, y):
+        yaw, tx, ty, _ = self.registration
+        c, s = math.cos(yaw), math.sin(yaw)
+        return c * (x - tx) + s * (y - ty), -s * (x - tx) + c * (y - ty)
 
     def on_pose(self, msg):
-        if msg.header.frame_id and msg.header.frame_id != self.frame:
-            self.state = f'Quest pose is in frame {msg.header.frame_id!r}, graph in {self.frame!r}'
+        if self.registration is None or self.quest_status != 'live':
+            return
+        stamp = msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec
+        if msg.header.frame_id != self.scene['frame_id'] or stamp < self.scene['stamp_ns']:
             return
         q = msg.pose.orientation
         yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
-        self.pose = (msg.pose.position.x, msg.pose.position.y, yaw)
+        x, y = self.in_route_frame(msg.pose.position.x, msg.pose.position.y)
+        yaw = wrap(yaw - self.registration[0])
+        self.pose = (x, y, yaw)
         self.pose_time = self.get_clock().now()
+        pose = PoseStamped()
+        pose.header.stamp, pose.header.frame_id = msg.header.stamp, self.frame
+        pose.pose.position = Point(x=x, y=y, z=msg.pose.position.z - self.registration[3])
+        pose.pose.orientation.z, pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+        self.pose_pub.publish(pose)
 
     def on_cmd(self, msg):
         self.ctrl_cmd = (msg.twist.linear.x, msg.twist.angular.z)
@@ -291,66 +333,76 @@ class LiveRoute(Node):
         self.carrot_time = self.get_clock().now()
 
     def on_scene(self, msg):
-        if not self.check_scene or not self.rooms:
-            return
-        if self.check_alignment(msg):
-            return
-        texts = ' '.join(m.text for m in msg.markers if m.type == Marker.TEXT_VIEW_FACING)
-        if not texts:
-            if any(m.action == Marker.ADD for m in msg.markers):
-                self.scene_ok, self.scene_msg = None, 'live scene has no labels; cannot check it against the graph'
-            return
-        found = sorted(n for n, uid in self.rooms.items() if uid[:8] in texts)
-        if found:
-            self.scene_ok, self.scene_msg = True, f'live scene contains the graph rooms {", ".join(found)}'
-            self.get_logger().info(self.scene_msg)
-        else:
-            self.scene_ok = False
-            self.scene_msg = ('live Quest scene is a different scan from the route graph (none of its rooms '
-                              'match), so the route would be drawn in the wrong place. Load the scan the graph '
-                              'was made from on the Quest, or regenerate the graph from this scan.')
-            self.get_logger().error(self.scene_msg)
-            self.drop_plan()
+        scene = json.loads(msg.data)
+        if scene != self.scene:
+            self.scene = scene
+            self.register_scene()
 
-    def check_alignment(self, msg):
-        """Fit the live scene's labelled landmarks (window frames, wall art: text ends with the
-        anchor UUID's first 8 characters, placed 0.15 m above the anchor) to the graph's.
-        Returns True when the check decided (aligned or not), False to fall back to rooms."""
-        live = {}
-        for m in msg.markers:
-            if m.type == Marker.TEXT_VIEW_FACING and m.ns == 'landmark_labels' and m.text:
-                live[m.text.split()[-1]] = (m.pose.position.x, m.pose.position.y)
-        shared = sorted(set(live) & set(self.landmarks))
-        if len(shared) < 3:
-            return False
-        src = [tuple(self.landmarks[k][:2]) for k in shared]
-        dst = [live[k] for k in shared]
-        yaw, tx, ty, rms = fit_2d(src, dst)
-        if rms > 0.15:
+    def register_scene(self):
+        self.registration = None
+        self.pose = self.pose_time = None
+        self.scene_ok, self.scene_msg = None, 'waiting for the current Quest scene'
+        self.drop_plan()
+        if self.scene is None or self.scene['map_id'] != self.map_id:
+            return
+
+        # The graph and live grid are gravity-aligned. Fit XY and yaw, then check
+        # the common height shift against the same anchors.
+        live = {uid[:8]: p for uid, p in self.scene['landmarks'].items()}
+        shared = sorted(live.keys() & self.landmarks.keys())
+        transform, rms = (0.0, 0.0, 0.0, 0.0), 0.0
+        if not self.check_scene or self.map_id == self.source_map_id:
+            self.scene_msg = 'using the shared map frame'
+        elif len(shared) >= 3:
+            src = [self.landmarks[k] for k in shared]
+            dst = [live[k] for k in shared]
+            yaw, tx, ty, rms_xy = fit_2d(src, dst)
+            offsets = [b[2] - a[2] for a, b in zip(src, dst) if len(a) >= 3]
+            tz = sum(offsets) / len(offsets) if offsets else 0.0
+            rms_z = math.sqrt(sum((z - tz) ** 2 for z in offsets) / len(offsets)) if offsets else 0.0
+            rms = math.hypot(rms_xy, rms_z)
+            transform = yaw, tx, ty, tz
+            self.scene_msg = (f'registered graph to downloaded scene with {len(shared)} landmarks '
+                              f'({rms:.3f} m RMS, yaw {math.degrees(yaw):.1f}°)')
+            if not math.isfinite(rms) or rms > 0.15:
+                self.scene_ok = False
+                self.scene_msg = f'live landmarks do not fit the graph ({len(shared)} shared, {rms:.2f} m RMS)'
+        elif self.landmarks:
             self.scene_ok = False
-            self.scene_msg = (f'live scene landmarks do not fit the graph ({len(shared)} shared, {rms:.2f} m rms): '
-                              'probably a different or re-scanned room; regenerate the graph from this scan')
-        elif math.hypot(tx, ty) < 0.05 and abs(math.degrees(yaw)) < 1.0:
-            self.scene_ok = True
-            self.scene_msg = (f'graph aligned with the live scene ({len(shared)} landmarks, offset '
-                              f'{math.hypot(tx, ty) * 100:.1f} cm, {math.degrees(yaw):.2f} deg)')
+            self.scene_msg = f'only {len(shared)} shared landmarks; need three to align the graph'
+        elif self.rooms and not set(self.rooms.values()).intersection(self.scene['rooms']):
+            self.scene_ok = False
+            self.scene_msg = 'none of the graph rooms are in the downloaded scene'
         else:
-            self.scene_ok = False
-            self.scene_msg = (f'live scene is offset from the graph by ({tx:.2f}, {ty:.2f}) m and '
-                              f'{math.degrees(yaw):.1f} deg ({len(shared)} landmarks): the Quest re-localized the '
-                              'scan differently; route and map would be drawn in the wrong place. Not planning.')
-        if self.scene_ok:
+            self.scene_msg = 'using graph coordinates directly (graph has no registration landmarks)'
+
+        if self.scene_ok is not False:
+            self.scene_ok = True
+            self.registration = transform
+            yaw, tx, ty, tz = transform
+            link = TransformStamped()
+            link.header.stamp = self.get_clock().now().to_msg()
+            link.header.frame_id, link.child_frame_id = self.scene['frame_id'], self.frame
+            link.transform.translation.x = tx
+            link.transform.translation.y = ty
+            link.transform.translation.z = tz
+            link.transform.rotation.z, link.transform.rotation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+            if link.header.frame_id != link.child_frame_id:
+                self.scene_tf.sendTransform(link)
             self.get_logger().info(self.scene_msg)
         else:
             self.get_logger().error(self.scene_msg)
-        self.event('scene_check', ok=self.scene_ok, landmarks=len(shared), offset_m=[round(tx, 3), round(ty, 3)],
+        yaw, tx, ty, tz = transform
+        self.event('scene_check', ok=self.scene_ok, landmarks=len(shared), map_id=self.map_id,
+                   offset_m=[round(tx, 3), round(ty, 3), round(tz, 3)],
                    yaw_deg=round(math.degrees(yaw), 2), rms_m=round(rms, 3))
-        if not self.scene_ok:
-            self.drop_plan()
-        return True
 
     def on_goal(self, msg):
         x, y = msg.pose.position.x, msg.pose.position.y
+        if msg.header.frame_id and msg.header.frame_id != self.frame:
+            if self.registration is None or msg.header.frame_id != self.scene['frame_id']:
+                return
+            x, y = self.in_route_frame(x, y)
         name = min(self.nodes, key=lambda n: math.hypot(self.nodes[n][1] - x, self.nodes[n][2] - y))
         self.event('goal', goal=name, clicked=[round(x, 2), round(y, 2)])
         self.goal = name
@@ -362,6 +414,18 @@ class LiveRoute(Node):
         if self.quest_status != 'live' or self.pose is None or self.pose_time is None:
             return False
         return (self.get_clock().now() - self.pose_time).nanoseconds * 1e-9 < self.pose_timeout
+
+    def floor_problem(self):
+        if not self.use_live_grid:
+            return None
+        if (self.grid is None or self.grid_frame != self.scene['frame_id'] or
+                self.live_floor.get('status') != 'live' or
+                self.grid_stamp != self.live_floor.get('grid_stamp_ns')):
+            return 'waiting for the downloaded floor map'
+        elevation = self.live_floor.get('elevation_m')
+        if self.has_floor_z and (elevation is None or abs(elevation - self.registration[3] - self.floor_z) > 0.35):
+            return 'the route graph is on another floor'
+        return None
 
     def request_plan(self):
         if not self.route_client.server_is_ready():
@@ -375,18 +439,21 @@ class LiveRoute(Node):
         req.start_id, req.goal_id = self.nodes[start][0], self.nodes[self.goal][0]
         self.pending = True
         self.plan_start = self.pose[:2]
-        self.route_client.send_goal_async(req).add_done_callback(self.on_route_accepted)
+        generation = self.plan_id
+        self.route_client.send_goal_async(req).add_done_callback(lambda f: self.on_route_accepted(f, generation))
 
-    def on_route_accepted(self, future):
+    def on_route_accepted(self, future, generation):
         handle = future.result()
         if not handle.accepted:
             self.pending = False
             self.state = 'Route Server rejected the request'
             return
-        handle.get_result_async().add_done_callback(self.on_route)
+        handle.get_result_async().add_done_callback(lambda f: self.on_route(f, generation))
 
-    def on_route(self, future):
+    def on_route(self, future, generation):
         self.pending = False
+        if generation != self.plan_id or not self.live() or self.floor_problem():
+            return
         res = future.result()
         if res.status != 4:
             err = getattr(res.result, 'error_code', '?')
@@ -603,6 +670,10 @@ class LiveRoute(Node):
         elif not self.live():
             self.state = f'Quest not live ({self.quest_status or "no status"})'
             self.cmd, self.carrot, self.instruction = (0.0, 0.0), None, ''
+        elif problem := self.floor_problem():
+            self.state = problem
+            if self.plan is not None:
+                self.drop_plan()
         elif self.goal is None:
             self.state = 'no goal: use 2D Goal Pose in RViz'
         elif self.plan is None:

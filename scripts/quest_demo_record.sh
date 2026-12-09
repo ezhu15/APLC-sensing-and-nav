@@ -211,9 +211,9 @@ ffmpeg -nostdin -loglevel error "${INPUT[@]}" -c:v libx264 -preset veryfast -crf
     "$OUT/screen.mp4" > "$OUT/ffmpeg.log" 2>&1 &
 VIDEO_PID=$!
 ros2 bag record -s mcap -o "$OUT/bag" /quest/pose /quest/pose_sample /quest/status /tf /tf_static \
-    /scene/markers /quest/path /quest/trail /quest/markers \
+    /scene/markers /scene/registration /quest/path /quest/trail /quest/markers \
     /quest/occupancy/map /quest/occupancy/markers /quest/occupancy/trail \
-    /live_route/path /live_route/status /live_route/events /live_route/markers \
+    /live_route/path /live_route/pose /live_route/status /live_route/events /live_route/markers \
     /live_route/cmd_vel_suggested /live_route/cmd_vel_guide /lookahead_point /local_plan > "$OUT/bag.log" 2>&1 &
 BAG_PID=$!
 set +m

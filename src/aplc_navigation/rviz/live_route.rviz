@@ -1,5 +1,5 @@
 # Live route view: the Quest's live floor map and headset arrow (aplc_scene_ros quest_bridge),
-# the static scan map, the route graph, and the route planned from the headset (live_route).
+# a saved floor map override, the route graph, and the route planned from the headset (live_route).
 Panels:
   - Class: rviz_common/Displays
     Name: Displays
@@ -15,8 +15,8 @@ Visualization Manager:
     Frame Rate: 30
   Displays:
     - Class: rviz_default_plugins/Map
-      Name: Scan map (route graph's)
-      Enabled: true
+      Name: Saved floor map override
+      Enabled: false
       Alpha: 0.7
       Color Scheme: map
       Topic:
@@ -27,7 +27,7 @@ Visualization Manager:
         History Policy: Keep Last
     - Class: rviz_default_plugins/Map
       Name: Live Quest floor
-      Enabled: false
+      Enabled: true
       Alpha: 0.5
       Color Scheme: map
       Topic:

@@ -20,7 +20,9 @@ Package: `src/aplc_navigation` (`launch/live_route.launch.py`, `scripts/live_rou
 
 - Van's live setup works: `ros2 launch aplc_scene_ros view.launch.py live:=true` shows the
   headset moving in the scanned rooms (status `live`), USB or Wi-Fi as in LiveQuest.md.
-- The Quest localizes **the same saved scan** that the route graph was made from. The
+- The Quest localizes **the same saved scan** that the route graph was made from. Each
+  session can have a different origin and heading. The planner registers the saved graph
+  to the downloaded scene using shared window-frame and wall-art anchors. The
   default scene is the top floor of the 2 December capture
   `maps/captures/quest-20261202T231147Z-y02edufi`: the couch room and the room with the
   tables in rows. For another scan, see [New capture](#new-capture).
@@ -38,13 +40,14 @@ ros2 launch aplc_scene_ros view.launch.py live:=true    # terminal 1: Van's brid
 ros2 launch aplc_navigation live_route.launch.py        # terminal 2: route view, goal "podium"
 ```
 
-`quest:=true` starts the bridge from the second launch instead, with Van's RViz windows
-off, so that one command is enough. Other arguments:
+`quest:=true` starts the bridge from the second launch. Add `quest_views:=true` to open
+the overview, headset POV and occupancy windows with the route view. Other arguments:
 
 | Argument | Default | Meaning |
 | --- | --- | --- |
 | `goal` | `podium` | goal graph node; empty = pick one in RViz |
-| `scene` | `quest3s_20261202_top` | `maps/<scene>.yaml` + `graphs/<scene>_live_route.geojson` (else `<scene>_route.geojson`) |
+| `scene` | `quest3s_20261202_top` | `graphs/<scene>_live_route.geojson` (else `<scene>_route.geojson`) |
+| `floor_map` | downloaded Quest floor | optional saved YAML override for both clearance checks and the controller costmap |
 | `controller` | `rpp` | `rpp` (Regulated Pure Pursuit), `mppi` (the robot's MPPI), `none` (built-in pure pursuit) |
 | `footprint`, `inflation_radius` | 0.35 × 0.30 m, 0.15 m | demo robot size, see below |
 | `headset_to_base_x` | 0 | robot centre relative to the headset along its heading (m) |
@@ -69,7 +72,7 @@ mount or hold the headset facing the chair's forward direction.
 
 | Display | Meaning |
 | --- | --- |
-| Scan map | the floor map the graph was made from (`/map`) |
+| Live Quest floor | the downloaded map (`/quest/occupancy/map`), also used for clearance checks and the controller costmap |
 | Route graph | all nodes and edges, with names; the edges of the current plan are orange |
 | Planned route (cyan) | the global plan from where you were when it was planned to the goal |
 | Green line | the part of the plan already done |
@@ -187,8 +190,8 @@ Tested this way on 2 December, with the default scene and the demo size:
 | Text in RViz | Cause and fix |
 | --- | --- |
 | `Quest not live (waiting_scene / alignment_disconnected / ...)` | the bridge has no live pose; check Van's view (LiveQuest.md): app running, both ports connected, Spatial Data allowed |
-| `scene mismatch` or "live scene is offset from the graph" | the Quest localized a different scan, or the same scan in a different place. The live scene's labelled window frames and wall art are fitted to the graph's (at least 3 needed). Within 5 cm and 1° it says "graph aligned" (in `/live_route/status`, `scene_check`). Otherwise nothing is planned: load the scan the graph was made from on the Quest, or make a scene from the new capture (above) |
-| "live scene has no labels" | the bridge runs with `show_labels:=false`; the check falls back to room UUIDs |
+| `scene mismatch` | fewer than three shared landmarks, or a landmark fit over 15 cm RMS. Load the scan the graph was made from on the Quest, or make a graph from the new capture (above). The fit is reported in `/live_route/events` and works with RViz labels hidden |
+| `waiting for the downloaded floor map` or `the route graph is on another floor` | the Quest needs to localize on the floor covered by the graph. Check the live occupancy window |
 | `no goal: use 2D Goal Pose in RViz` | `goal:=` was empty |
 | `Route Server not ready` / `planning` for long | `route_server` is not active: check the launch output for the lifecycle manager |
 | "waiting for the controller" | `controller_server` stopped answering; it waits for the headset's TF from `quest_base`, so it activates only after the first live pose |

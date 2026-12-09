@@ -1,11 +1,24 @@
 """Static portable map visualization; no Quest connection or pose alignment."""
+import json
+
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 from geometry_msgs.msg import Point
+from std_msgs.msg import String
 from visualization_msgs.msg import Marker, MarkerArray
 from aplc_scene.map import load_map
 from .geometry import triangles, room_center
+
+
+def scene_registration(data, stamp_ns=0):
+    """Map identity and coordinates for consumers of registered scenes."""
+    return String(data=json.dumps(dict(
+        map_id=data['map_id'], frame_id=data['frame_id'], stamp_ns=stamp_ns,
+        rooms=[room['uuid'] for room in data['rooms']],
+        landmarks={a['uuid']: a['pose']['position_m'] for a in data['anchors']
+                   if set(a['labels']) & {'WALL_ART', 'WINDOW_FRAME'}},
+    )))
 
 
 def scene_markers(data, show_ceilings, show_labels):
@@ -67,6 +80,8 @@ class ScenePublisher(Node):
         qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                          durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.publisher = self.create_publisher(MarkerArray,'scene/markers',qos)
+        self.registration_pub = self.create_publisher(String, 'scene/registration', qos)
+        self.registration_pub.publish(scene_registration(self.data))
         self.markers = scene_markers(self.data, self.show_ceilings, self.show_labels)
         self.publish_scene()
         self.timer = self.create_timer(period,self.publish_scene)

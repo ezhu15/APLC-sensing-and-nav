@@ -20,7 +20,7 @@ from visualization_msgs.msg import Marker, MarkerArray
 from tf2_ros import TransformBroadcaster
 from aplc_scene.map import convert_snapshot, load_map, write_map
 from .live_state import LiveState, compose
-from .publisher import scene_markers
+from .publisher import scene_markers, scene_registration
 
 MAX_UPDATE_BYTES = 16 * 1024
 MAX_SCENE_BYTES = 8 * 1024 * 1024
@@ -50,6 +50,7 @@ class LiveBridge(Node):
         history_qos=QoSProfile(depth=1,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         if self.state.expect_scene:
             self.scene_pub = self.create_publisher(MarkerArray, 'scene/markers', history_qos)
+            self.registration_pub = self.create_publisher(String, 'scene/registration', history_qos)
         self.path_pub=self.create_publisher(Path,'quest/path',history_qos)
         self.trail_pub=self.create_publisher(MarkerArray,'quest/trail',history_qos)
         self.marker_pub=self.create_publisher(MarkerArray,'quest/markers',1)
@@ -59,6 +60,8 @@ class LiveBridge(Node):
         self.path=deque(maxlen=limit);self.segment_ids=deque(maxlen=limit)
         self.path_session=None;self.segment=0;self.break_pending=True
         self.last_key=None;self.last_status=None;self.last_status_time=0
+        self.last_status_map = None
+        self.last_occupancy_status = None
         self.last_path_time=0;self.generation=0;self.rejected=0;self.received={'pose':0,'alignment':0,'scene':0}
         try:
             for kind in ('pose','alignment'):
@@ -134,6 +137,7 @@ class LiveBridge(Node):
         markers = scene_markers(scene, self.get_parameter('show_ceilings').value,
                                 self.get_parameter('show_labels').value)
         self.state.announce_scene(scene['map_id'], session)
+        self.registration_pub.publish(scene_registration(scene, self.get_clock().now().nanoseconds))
         self.scene_pub.publish(markers)
         if self.occupancy is not None:
             self.occupancy.replace(scene, self.get_clock().now().to_msg())
@@ -239,7 +243,15 @@ class LiveBridge(Node):
             self.publish_path(stamp)
         if status!='live':self.break_pending=True
         changed=status!=self.last_status
-        if changed or now-self.last_status_time>=1:
+        occupancy = None
+        if self.occupancy is not None:
+            floor = self.occupancy.selected
+            floor_stamp = floor.grid.header.stamp if floor else None
+            occupancy = dict(status=self.occupancy.status, floor_id=floor.id if floor else None,
+                             elevation_m=floor.elevation_m if floor else None,
+                             grid_stamp_ns=floor_stamp.sec * 10**9 + floor_stamp.nanosec if floor_stamp else None)
+        if (changed or self.state.map_id != self.last_status_map or occupancy != self.last_occupancy_status
+                or now-self.last_status_time>=1):
             info=dict(status=status,map_id=self.state.map_id,session_id=self.state.session,
                       received=self.received,rejected=self.rejected,
                       scene_session_id=self.state.scene_session,
@@ -247,10 +259,10 @@ class LiveBridge(Node):
                       history_points=len(self.path),history_limit=self.path.maxlen,
                       connected_streams=sorted(self.connections),connection_idle_seconds={kind:now-values[2] for kind,values in self.connections.items()},
                       alignment_age_seconds=self.state.age(self.state.alignment_message[0],self.state.alignment_message[1],now) if self.state.alignment_message else None)
-            if self.occupancy is not None:
-                floor = self.occupancy.selected
-                info['occupancy'] = {'status': self.occupancy.status, 'floor_id': floor.id if floor else None}
+            if occupancy is not None:
+                info['occupancy'] = occupancy
             self.status_pub.publish(String(data=json.dumps(info)))
+            self.last_status_map, self.last_occupancy_status = self.state.map_id, occupancy
             if changed:self.get_logger().info('Quest status: '+status)
             self.last_status_time=now
             if status!='live':
