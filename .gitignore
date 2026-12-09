@@ -13,3 +13,6 @@ __pycache__/
 
 # EKF evaluation rosbags (ros2 run aplc_localization ekf_eval)
 eval_bags/
+
+# Demo recordings (scripts/quest_demo_record.sh)
+demo_recordings/
